@@ -18,6 +18,23 @@ function compare(keys,user){
  let yes=keys.filter(k=>user.has(k)),no=keys.filter(k=>!user.has(k))
  return `${bar('Mos ko‘nikmalar',yes.length/Math.max(1,keys.length),yes.length+' / '+keys.length)}${tags(yes)}<small>CV’da uchramadi · ${esc(no.join(', ')||'—')}</small>`
 }
+
+$('#skills').insertAdjacentHTML('afterend','<section id="plan" class="panel stack"><h2>Qaysi ko‘nikma ko‘proq kerak?</h2><small>Mos tavsiflarda bor, CV matnida uchramagan ko‘nikmalar. Ko‘nikma amalda yo‘qligini anglatmaydi.</small><div id="gaps"></div><button class="compact" id="planSave">Rejani olish · TXT</button></section>')
+function learningPlan(user){
+ const gap=new Map()
+ for(const r of results)for(const k of new Set(r.skills)){
+  if(!user.has(k))gap.set(k,(gap.get(k)||0)+1)
+ }
+ const list=[...gap.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,6)
+ html('#gaps',list.map(([k,n])=>bar(esc(k),n/results.length,n+' / '+results.length)).join('')||(results.length?'Qo‘shimcha talab aniqlanmadi.':'Avval mos lavozimni toping.'))
+ $('#planSave').disabled=!list.length
+ $('#planSave').onclick=()=>save('skills.txt',list.map(([k,n])=>`[ ] ${k} · ${n} / ${results.length}\n    Amaliy misol ____________________`).join('\n'))
+}
+for(const selector of ['#cv','#title','#e5'])$(selector).addEventListener('input',()=>{
+ $('#planSave').disabled=true;$('#save').disabled=true;$('#gaps').textContent='Qayta qidiring.'
+ $('#summary').textContent='Ma’lumot o‘zgardi. Qayta qidiring.';$('#matches').replaceChildren()
+})
+
 async function match(){
  const q=$('#cv').value.trim(),user=new Set(find(q)),title=$('#title').value.toLowerCase().trim()
  if(!q)throw Error('Matn kiriting')
@@ -39,6 +56,7 @@ async function match(){
   if(query){let v=0;for(let j=0;j<384;j++)v+=vec.v[i*384+j]*query[j];score=v*vec.s[i]+.14*yes/Math.max(1,user.size)}
   return {...r,score}
  }).filter(r=>r.score>0&&r.title.toLowerCase().includes(title)).sort((a,b)=>b.score-a.score).slice(0,12)
+ learningPlan(user)
  $('#summary').textContent=method+' · '+results.length+' ta natija'
  html('#matches',results.map((r,i)=>`<article class="result"><small>${i+1} · ${esc(r.company)}</small><h3>${esc(r.title)}</h3>${compare(r.skills,user)}</article>`).join('')||'<p>Moslik yo‘q. Inglizcha ko‘nikmalar yozing yoki E5’ni tanlang.</p>')
  $('#save').disabled=!results.length
