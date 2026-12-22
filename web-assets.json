@@ -5,11 +5,13 @@
   "files": [
     "README.md",
     "app.js",
+    "assist.js",
     "common.css",
     "e5.bundle.js",
     "e5.onnx",
     "fflate-license.txt",
     "fflate.js",
+    "finish.css",
     "index.html",
     "jobs.bin",
     "jobs.json",
