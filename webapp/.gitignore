@@ -1,0 +1,9 @@
+/vectors.bin
+/e5.bundle.js
+/e5.onnx
+/jobs.bin
+/jobs.json
+/ort-wasm-simd-threaded.wasm
+/pdf.min.mjs
+/pdf.worker.min.mjs
+/tokenizer.json

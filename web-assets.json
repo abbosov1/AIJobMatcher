@@ -1,0 +1,61 @@
+{
+  "name": "AI Job Matcher",
+  "port": 8917,
+  "page": "",
+  "files": [
+    "README.md",
+    "app.js",
+    "common.css",
+    "e5.bundle.js",
+    "e5.onnx",
+    "fflate-license.txt",
+    "fflate.js",
+    "index.html",
+    "jobs.bin",
+    "jobs.json",
+    "ort-license.txt",
+    "ort-wasm-simd-threaded.mjs",
+    "ort-wasm-simd-threaded.wasm",
+    "pdf.min.mjs",
+    "pdf.worker.min.mjs",
+    "pdfjs-license.txt",
+    "reader.js",
+    "tokenizer.json",
+    "tokenizers-license.txt",
+    "tools.js"
+  ],
+  "assets": {
+    "e5.bundle.js": {
+      "url": "https://huggingface.co/spaces/abbosov/ai-job-matcher/resolve/main/e5.bundle.js",
+      "sha256": "9e1f4b23d7535c740bef9dd4473796daedbcc256f66a2e60b8d9a54ab0e84712"
+    },
+    "e5.onnx": {
+      "url": "https://huggingface.co/Xenova/multilingual-e5-small/resolve/761b726dd34fb83930e26aab4e9ac3899aa1fa78/onnx/model_quantized.onnx",
+      "sha256": "f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193"
+    },
+    "jobs.bin": {
+      "url": "https://huggingface.co/spaces/abbosov/ai-job-matcher/resolve/main/jobs.bin",
+      "sha256": "cab7f5bb8df6289db3a7bd725712b63f5bb3bbedce1d4cf53c242d921dc72592"
+    },
+    "jobs.json": {
+      "url": "https://huggingface.co/spaces/abbosov/ai-job-matcher/resolve/main/jobs.json",
+      "sha256": "ff6f81176580382749902806b3bef34c5c9a3c77093484abdb0f85f93e1ab700"
+    },
+    "ort-wasm-simd-threaded.wasm": {
+      "url": "https://huggingface.co/spaces/abbosov/ai-job-matcher/resolve/main/ort-wasm-simd-threaded.wasm",
+      "sha256": "45eaee27761ad883742a8d4b8fce1538d60ce43b51adf1726fafccc59b8c1a15"
+    },
+    "pdf.min.mjs": {
+      "url": "https://huggingface.co/spaces/abbosov/ai-job-matcher/resolve/main/pdf.min.mjs",
+      "sha256": "5f1177175790dcf5b5b0a888205f132bea690c35194e4613099d421a16423d0b"
+    },
+    "pdf.worker.min.mjs": {
+      "url": "https://huggingface.co/spaces/abbosov/ai-job-matcher/resolve/main/pdf.worker.min.mjs",
+      "sha256": "f499515a0dc93d97787d693a75218a439675719283f56812067c036dcae1f8d5"
+    },
+    "tokenizer.json": {
+      "url": "https://huggingface.co/Xenova/multilingual-e5-small/resolve/761b726dd34fb83930e26aab4e9ac3899aa1fa78/tokenizer.json",
+      "sha256": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"
+    }
+  }
+}

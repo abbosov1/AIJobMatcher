@@ -1,0 +1,51 @@
+import {$,html,esc,load,action,notice,save,bar} from './tools.js'
+import {read} from './reader.js'
+const {items,skills}=await load('jobs.json')
+const sample='Python, SQL, machine learning, data science, pandas va Docker bilan 2 yil tajriba.'
+html('#work',`<div class="split"><div class="stack">
+<form class="stack panel" id="form"><div class="between"><h2>Rezyume</h2><button type="button" id="sample" class="light sm">Namuna</button></div>
+<label>PDF, DOCX yoki TXT<input id="file" type="file" accept=".pdf,.docx,.txt"></label>
+<label>Tajriba va ko‘nikmalar<textarea id="cv" required rows="5" maxlength="6000">${sample}</textarea></label><small>6 000 belgigacha. Kontaktlarni kiritish shart emas.</small>
+<label>Lavozim filtri<input type="search" id="title" placeholder="Masalan, analyst"></label>
+<label><input type="checkbox" id="e5"> E5 semantik tahlili · 150 MB</label><button id="match">Mos lavozimlarni topish →</button></form>
+<aside id="skills" class="panel"></aside><div class="panel stack"><h2>O‘z vakansiyangiz</h2><label>Vakansiya talablarini joylang<textarea id="target" rows="4" placeholder="Python, ML, SQL, Kubernetes…"></textarea></label><button class="light" id="compare">CV bilan solishtirish</button><div id="diff"></div></div></div>
+<div class="panel"><div class="between"><h2>Mos lavozimlar</h2><button class="sm light" id="save">TXT ↓</button></div><small id="summary"></small><div id="matches"></div></div></div>`)
+const normal=t=>' '+t.toLowerCase().replace(/[^\p{L}0-9+#.]+/gu,' ').replace(/\.(?= )/g,' ')+' '
+const find=t=>{let s=normal(t);return skills.filter(k=>s.includes(' '+k+' '))}
+let vec,results=[]
+const tags=list=>list.map(k=>`<span class="badge">${esc(k)}</span>`).join('')||'—'
+function compare(keys,user){
+ let yes=keys.filter(k=>user.has(k)),no=keys.filter(k=>!user.has(k))
+ return `${bar('Mos ko‘nikmalar',yes.length/Math.max(1,keys.length),yes.length+' / '+keys.length)}${tags(yes)}<small>CV’da uchramadi · ${esc(no.join(', ')||'—')}</small>`
+}
+async function match(){
+ const q=$('#cv').value.trim(),user=new Set(find(q)),title=$('#title').value.toLowerCase().trim()
+ if(!q)throw Error('Matn kiriting')
+ let query,method='Ko‘nikma va kalit so‘z'
+ html('#skills','<h2>Aniqlangan ko‘nikmalar</h2>'+tags([...user]))
+ if($('#e5').checked){
+  notice('E5 yuklanmoqda. Dastlabki hisob biroz vaqt oladi…')
+  try{
+   const encoder=await import('./e5.bundle.js')
+   if(!vec){let data=await(await fetch('jobs.bin')).arrayBuffer();vec={s:new Float32Array(data,0,items.length),v:new Int8Array(data,4*items.length)}}
+   query=await encoder.encode(q.slice(0,1200),true);method='E5 va ko‘nikmalar';notice('')
+  }catch(e){$('#e5').checked=false;notice('E5 yuklanmadi. Kalit so‘zlar bo‘yicha natijalar chiqdi.',true)}
+ }
+ let terms=new Set(normal(q).split(' ').filter(w=>w.length>2))
+ results=items.map((r,i)=>{
+  let yes=r.skills.filter(k=>user.has(k)).length
+  let text=new Set(normal(r.title).split(' ').filter(t=>terms.has(t))).size
+  let score=.85*yes/Math.sqrt(Math.max(1,user.size*r.skills.length))+.15*Math.min(text/2,1)
+  if(query){let v=0;for(let j=0;j<384;j++)v+=vec.v[i*384+j]*query[j];score=v*vec.s[i]+.14*yes/Math.max(1,user.size)}
+  return {...r,score}
+ }).filter(r=>r.score>0&&r.title.toLowerCase().includes(title)).sort((a,b)=>b.score-a.score).slice(0,12)
+ $('#summary').textContent=method+' · '+results.length+' ta natija'
+ html('#matches',results.map((r,i)=>`<article class="result"><small>${i+1} · ${esc(r.company)}</small><h3>${esc(r.title)}</h3>${compare(r.skills,user)}</article>`).join('')||'<p>Moslik yo‘q. Inglizcha ko‘nikmalar yozing yoki E5’ni tanlang.</p>')
+ $('#save').disabled=!results.length
+}
+$('#file').onchange=action(async e=>{let parts=await read(e.target.files[0],null,notice);$('#cv').value=parts.map(x=>x.text).join('\n').slice(0,6000);await match()})
+$('#form').onsubmit=action(async()=>{$('#match').disabled=true;try{await match()}finally{$('#match').disabled=false}})
+$('#sample').onclick=action(async()=>{$('#cv').value=sample;$('#file').value='';$('#title').value='';await match()})
+$('#compare').onclick=()=>{const req=find($('#target').value);html('#diff',req.length?compare(req,new Set(find($('#cv').value))):'Ro‘yxatdan tanish ko‘nikma topilmadi.')}
+$('#save').onclick=()=>save('roles.txt',$('#matches').innerText)
+await match()

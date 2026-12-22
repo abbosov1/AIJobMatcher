@@ -1,0 +1,40 @@
+# AI Job Matcher
+
+[Intervyu sahifasi](https://abbosov-ml-portfolio.static.hf.space/lab.html#jobs) · [Web ilova](https://abbosov-ai-job-matcher.static.hf.space/) · [Kod](jobs.py)
+
+853 vakansiya tavsifini E5 orqali indekslaydi. Rezyumega yaqin namunalarni topib, qaysi ko‘nikmalar uchrashini ko‘rsatadi. Test faqat 5 ta yozilgan so‘rovdan iborat. Ball ishga qabul ehtimolini anglatmaydi. Aktiv vakansiya API’si ulanmagan. Model va tokenizer data/ papkasida.
+
+## 2026-yil 22-dekabr
+
+| Ko‘rsatkich | Qiymat |
+|---|---:|
+| records | 853 |
+| probe_queries | 5 |
+| title_hit_at_5 | 1 |
+
+## Ishga tushirish
+
+[Web demo](https://abbosov-ai-job-matcher.static.hf.space/) · [Terminal qo‘llanmasi](WEB.md) · [Model va datasetlar](sources.json)
+
+Match a PDF or Word CV against 853 job descriptions and inspect both overlapping and missing skills.
+
+```bash
+./start-web.sh
+```
+
+## Python tajribasi
+
+Linux va Python 3.12. Katta fayllar birinchi ishga tushishda yuklanadi. Natija `runs/report.json` ichiga yoziladi.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python experiment.py
+```
+
+## Manbalar
+
+- [data/jobs.csv](https://huggingface.co/datasets/jacob-hugging-face/job-descriptions/resolve/main/training_data.csv)
+- [data/e5.onnx](https://huggingface.co/Xenova/multilingual-e5-small/resolve/761b726dd34fb83930e26aab4e9ac3899aa1fa78/onnx/model_quantized.onnx)
+- [data/tokenizer.json](https://huggingface.co/Xenova/multilingual-e5-small/resolve/761b726dd34fb83930e26aab4e9ac3899aa1fa78/tokenizer.json)
