@@ -10,8 +10,9 @@ html('#work',`<div class="split"><div class="stack">
 <label><input type="checkbox" id="e5"> E5 semantik tahlili · 150 MB</label><button id="match">Mos lavozimlarni topish →</button></form>
 <aside id="skills" class="panel"></aside><div class="panel stack"><h2>O‘z vakansiyangiz</h2><label>Vakansiya talablarini joylang<textarea id="target" rows="4" placeholder="Python, ML, SQL, Kubernetes…"></textarea></label><button class="light" id="compare">CV bilan solishtirish</button><div id="diff"></div></div></div>
 <div class="panel"><div class="between"><h2>Mos lavozimlar</h2><button class="sm light" id="save">TXT ↓</button></div><small id="summary"></small><div id="matches"></div></div></div>`)
-const normal=t=>' '+t.toLowerCase().replace(/[^\p{L}0-9+#.]+/gu,' ').replace(/\.(?= )/g,' ')+' '
-const find=t=>{let s=normal(t);return skills.filter(k=>s.includes(' '+k+' '))}
+import {normal,extract} from './skills.mjs'
+const find=t=>extract(t,skills)
+let revision=0
 let vec,results=[]
 const tags=list=>list.map(k=>`<span class="badge">${esc(k)}</span>`).join('')||'—'
 function compare(keys,user){
@@ -31,11 +32,13 @@ function learningPlan(user){
  $('#planSave').onclick=()=>save('skills.txt',list.map(([k,n])=>`[ ] ${k} · ${n} / ${results.length}\n    Amaliy misol ____________________`).join('\n'))
 }
 for(const selector of ['#cv','#title','#e5'])$(selector).addEventListener('input',()=>{
+ revision++;notice('');$('#diff').replaceChildren();$('#skills').replaceChildren()
  $('#planSave').disabled=true;$('#save').disabled=true;$('#gaps').textContent='Qayta qidiring.'
  $('#summary').textContent='Ma’lumot o‘zgardi. Qayta qidiring.';$('#matches').replaceChildren()
 })
 
 async function match(){
+ const token=++revision
  const q=$('#cv').value.trim(),user=new Set(find(q)),title=$('#title').value.toLowerCase().trim()
  if(!q)throw Error('Matn kiriting')
  let query,method='Ko‘nikma va kalit so‘z'
@@ -45,8 +48,8 @@ async function match(){
   try{
    const encoder=await import('./e5.bundle.js')
    if(!vec){let data=await(await fetch('jobs.bin')).arrayBuffer();vec={s:new Float32Array(data,0,items.length),v:new Int8Array(data,4*items.length)}}
-   query=await encoder.encode(q.slice(0,1200),true);method='E5 va ko‘nikmalar';notice('')
-  }catch(e){$('#e5').checked=false;notice('E5 yuklanmadi. Kalit so‘zlar bo‘yicha natijalar chiqdi.',true)}
+   query=await encoder.encode(q.slice(0,1200),true);if(token!==revision)return;method='E5 va ko‘nikmalar';notice('')
+  }catch(e){if(token!==revision)return;$('#e5').checked=false;notice('E5 yuklanmadi. Kalit so‘zlar bo‘yicha natijalar chiqdi.',true)}
  }
  let terms=new Set(normal(q).split(' ').filter(w=>w.length>2))
  results=items.map((r,i)=>{
@@ -58,12 +61,13 @@ async function match(){
  }).filter(r=>r.score>0&&r.title.toLowerCase().includes(title)).sort((a,b)=>b.score-a.score).slice(0,12)
  learningPlan(user)
  $('#summary').textContent=method+' · '+results.length+' ta natija'
- html('#matches',results.map((r,i)=>`<article class="result"><small>${i+1} · ${esc(r.company)}</small><h3>${esc(r.title)}</h3>${compare(r.skills,user)}</article>`).join('')||'<p>Moslik yo‘q. Inglizcha ko‘nikmalar yozing yoki E5’ni tanlang.</p>')
+ html('#matches',results.map((r,i)=>`<article class="result"><small>${i+1} · ${esc(r.company)}</small><h3>${esc(r.title)}</h3>${compare(r.skills,user)}</article>`).join('')||'<p>Moslik yo‘q. Ko‘nikmalarni aniqlashtiring yoki E5’ni tanlang.</p>')
  $('#save').disabled=!results.length
 }
 $('#file').onchange=action(async e=>{let parts=await read(e.target.files[0],null,notice);$('#cv').value=parts.map(x=>x.text).join('\n').slice(0,6000);await match()})
 $('#form').onsubmit=action(async()=>{$('#match').disabled=true;try{await match()}finally{$('#match').disabled=false}})
 $('#sample').onclick=action(async()=>{$('#cv').value=sample;$('#file').value='';$('#title').value='';await match()})
+$('#target').oninput=()=>$('#diff').replaceChildren()
 $('#compare').onclick=()=>{const req=find($('#target').value);html('#diff',req.length?compare(req,new Set(find($('#cv').value))):'Ro‘yxatdan tanish ko‘nikma topilmadi.')}
 $('#save').onclick=()=>save('roles.txt',$('#matches').innerText)
 await match()

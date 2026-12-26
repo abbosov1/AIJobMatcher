@@ -6,7 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-from e5 import E5
+
 
 D = Path(__file__).parent / "data"
 SKILLS = "python|java|sql|mysql|javascript|typescript|c#|c++|excel|sales|analysis|recruiting|figma|marketing|accounting|finance|customer service|leadership|communication|testing|aws|azure|docker|kubernetes|linux|git|react|node.js|java spring|spring|go|machine learning|ai|deep learning|tableau|power bi|postgresql|design|analytics|security|management|data science|cloud|product management|engineering|devops|software|django|fastapi|nlp|pandas|tensorflow|pytorch|spark|hadoop".split(
@@ -14,14 +14,40 @@ SKILLS = "python|java|sql|mysql|javascript|typescript|c#|c++|excel|sales|analysi
 )
 
 
+ALIASES = {
+    "machine learning": ["ml", "mashinali o'qitish", "mashinaviy o'rganish", "машинное обучение"],
+    "ai": ["sun'iy intellekt", "искусственный интеллект"],
+    "data science": ["data-science", "ma'lumotlar ilmi"],
+    "analysis": ["tahlil", "анализ"],
+    "sales": ["sotuv", "savdo", "продажи"],
+    "accounting": ["buxgalteriya", "бухгалтерия"],
+    "finance": ["moliya", "финансы"],
+    "customer service": ["mijozlarga xizmat", "обслуживание клиентов"],
+    "javascript": ["js"], "typescript": ["ts"], "node.js": ["nodejs", "node js"],
+    "postgresql": ["postgres"], "react": ["reactjs", "react.js"], "go": ["golang"],
+    "python": ["питон"], "power bi": ["powerbi"], "c#": ["c sharp"], "c++": ["cpp"],
+}
+
+
 def skills(s):
-    return {
-        w for w in SKILLS if re.search(r"(?<!\w)" + re.escape(w) + r"(?!\w)", s, re.I)
-    }
+    s = re.sub(r"[’‘ʻʼ`]", "'", s.lower())
+    s = re.sub(r"[^\w+#.']+|_", " ", s)
+    s = re.sub(r"\.(?!\w)", " ", s)
+    s = " " + " ".join(s.split()) + " "
+    s = s.replace(" node js ", " node.js ")
+    result = set()
+    for term in SKILLS:
+        for phrase in (term, *ALIASES.get(term, ())):
+            if " " + phrase.replace("-", " ") + " " in s:
+                result.add(term)
+                break
+    return result
 
 
 @lru_cache
 def encoder():
+    from e5 import E5
+
     e = E5(D)
     e.tokenizer.enable_truncation(max_length=112)
     return e

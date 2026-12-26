@@ -38,3 +38,13 @@ python experiment.py
 - [data/jobs.csv](https://huggingface.co/datasets/jacob-hugging-face/job-descriptions/resolve/main/training_data.csv)
 - [data/e5.onnx](https://huggingface.co/Xenova/multilingual-e5-small/resolve/761b726dd34fb83930e26aab4e9ac3899aa1fa78/onnx/model_quantized.onnx)
 - [data/tokenizer.json](https://huggingface.co/Xenova/multilingual-e5-small/resolve/761b726dd34fb83930e26aab4e9ac3899aa1fa78/tokenizer.json)
+
+## Uch tilda ko‘nikmalarni ajratish
+
+CV yoki vakansiyaga `Python, mashinali o‘qitish, Postgres` yozing. Qidiruv bularni Python, machine learning va PostgreSQL bilan bog‘laydi. Python va brauzer uchun bir xil 16 ta sinov bor. `Node.js` alohida JavaScript mosligini qo‘shmaydi.
+
+Sinovlar ko‘nikma ajratilishini o‘lchaydi. 853 ta tavsifdagi E5 reytingi uchun avvalgi 5 ta so‘rov yetarli baho bermaydi. Qisqartmalar kontekstga qarab boshqa ma’no berishi mumkin.
+
+```bash
+python -m unittest test_skills && node --test test_skills.mjs
+```

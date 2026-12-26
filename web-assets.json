@@ -22,6 +22,7 @@
     "pdf.worker.min.mjs",
     "pdfjs-license.txt",
     "reader.js",
+    "skills.mjs",
     "tokenizer.json",
     "tokenizers-license.txt",
     "tools.js"
