@@ -1,4 +1,4 @@
-import {$,html,esc,load,action,notice,save,bar} from './tools.js'
+import {$,html,esc,load,notice,save,bar} from './tools.js'
 import {read} from './reader.js'
 const {items,skills}=await load('jobs.json')
 const sample='Python, SQL, machine learning, data science, pandas va Docker bilan 2 yil tajriba.'
@@ -12,7 +12,7 @@ html('#work',`<div class="split"><div class="stack">
 <div class="panel"><div class="between"><h2>Mos lavozimlar</h2><button class="sm light" id="save">TXT ↓</button></div><small id="summary"></small><div id="matches"></div></div></div>`)
 import {normal,extract,cvEvidence,lexicalScore,roleEvidence,eligibleResult} from './skills.mjs'
 const find=t=>extract(t,skills)
-let revision=0
+let revision=0,uploadRevision=0,uploading=false,matching=false
 let vec,results=[]
 const tags=list=>list.map(k=>`<span class="badge">${esc(k)}</span>`).join('')||'—'
 function compare(keys,user){
@@ -31,14 +31,35 @@ function learningPlan(user){
  $('#planSave').disabled=!list.length
  $('#planSave').onclick=()=>save('skills.txt',list.map(([k,n])=>`[ ] ${k} · ${n} / ${results.length}\n    Amaliy misol ____________________`).join('\n'))
 }
-for(const selector of ['#cv','#title','#e5'])$(selector).addEventListener('input',()=>{
- revision++;notice('');$('#diff').replaceChildren();$('#skills').replaceChildren()
- $('#planSave').disabled=true;$('#save').disabled=true;$('#gaps').textContent='Qayta qidiring.'
- $('#summary').textContent='Ma’lumot o‘zgardi. Qayta qidiring.';$('#matches').replaceChildren()
+function syncControls(){
+ $('#match').disabled=uploading||matching
+ $('#compare').disabled=uploading
+}
+function clearResults(summary){
+ results=[];$('#diff').replaceChildren();$('#skills').replaceChildren()
+ $('#planSave').disabled=true;$('#planSave').onclick=null;$('#save').disabled=true
+ $('#gaps').textContent='Qayta qidiring.'
+ $('#summary').textContent=summary;$('#matches').replaceChildren()
+}
+function invalidate(summary='Ma’lumot o‘zgardi. Qayta qidiring.'){
+ revision++;matching=false;clearResults(summary);syncControls()
+}
+function cancelUpload(){
+ uploadRevision++;uploading=false;$('#file').value=''
+}
+$('#cv').addEventListener('input',()=>{
+ cancelUpload();invalidate();notice('')
+})
+for(const selector of ['#title','#e5'])$(selector).addEventListener('input',()=>{
+ invalidate(uploading?'Fayl o‘qilmoqda…':undefined)
+ if(!uploading)notice('')
 })
 
 async function match(){
+ if(uploading)return
  const token=++revision
+ matching=true;clearResults('Hisoblanmoqda…');syncControls();notice('')
+ try{
  const original=$('#cv').value.trim(),q=cvEvidence(original,skills),user=new Set(find(q)),title=$('#title').value.toLowerCase().trim()
  if(!original)throw Error('Matn kiriting')
  let query,method='Ko‘nikma va kalit so‘z'
@@ -62,17 +83,41 @@ async function match(){
  $('#summary').textContent=method+' · '+results.length+' ta natija'
  html('#matches',results.map((r,i)=>`<article class="result"><small>${i+1} · ${esc(r.company)}</small><h3>${esc(r.title)}</h3>${compare(r.skills,user)}</article>`).join('')||'<p>Moslik yo‘q. Ko‘nikmalarni aniqlashtiring yoki E5’ni tanlang.</p>')
  $('#save').disabled=!results.length
+ }catch(e){
+  if(token===revision){clearResults('Qayta qidiring.');notice(e.message||String(e),true)}
+ }finally{
+  if(token===revision){matching=false;syncControls()}
+ }
 }
-$('#file').onchange=action(async e=>{let parts=await read(e.target.files[0],null,notice);$('#cv').value=parts.map(x=>x.text).join('\n').slice(0,6000);await match()})
-$('#form').onsubmit=action(async()=>{$('#match').disabled=true;try{await match()}finally{$('#match').disabled=false}})
-$('#sample').onclick=action(async()=>{$('#cv').value=sample;$('#file').value='';$('#title').value='';await match()})
+$('#file').onchange=async e=>{
+ const file=e.target.files?.[0]
+ if(!file)return // Dismissing the chooser does not begin a new upload.
+ const upload=++uploadRevision
+ uploading=true;$('#cv').value=''
+ invalidate('Fayl o‘qilmoqda…');notice('Fayl o‘qilmoqda…')
+ try{
+  const parts=await read(file,null,msg=>{if(upload===uploadRevision)notice(msg)})
+  if(upload!==uploadRevision)return
+  $('#cv').value=parts.map(x=>x.text).join('\n').slice(0,6000)
+  uploading=false;syncControls();await match()
+ }catch(e){
+  if(upload!==uploadRevision)return
+  uploading=false;$('#file').value='';syncControls();clearResults('Fayl o‘qilmadi. Qayta urinib ko‘ring.')
+  notice(e.message||String(e),true)
+ }
+}
+$('#form').onsubmit=async e=>{e?.preventDefault();if(!uploading&&!matching)await match()}
+$('#sample').onclick=async()=>{
+ cancelUpload();$('#cv').value=sample;$('#title').value='';await match()
+}
 $('#target').oninput=()=>$('#diff').replaceChildren()
 $('#compare').onclick=()=>{
+ if(uploading)return
  const groups=roleEvidence($('#target').value,skills),user=new Set(find(cvEvidence($('#cv').value,skills)))
  const labels={required:'Aniq majburiy deb yozilgan',optional:'Ixtiyoriy yoki afzal',not_required:'Talab qilinmaydi deb yozilgan',unspecified:'Talab darajasi noaniq'}
  html('#diff',Object.entries(groups).filter(([,keys])=>keys.length).map(([group,keys])=>
    '<section><h3>'+labels[group]+'</h3>'+(group==='not_required'?tags(keys):compare(keys,user))+'</section>'
  ).join('')||'Ro‘yxatdan tanish ko‘nikma topilmadi.')
 }
-$('#save').onclick=()=>save('roles.txt',$('#matches').innerText)
+$('#save').onclick=()=>{if(!$('#save').disabled&&results.length)save('roles.txt',$('#matches').innerText)}
 await match()
