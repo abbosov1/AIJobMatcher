@@ -1,0 +1,140 @@
+{
+  "roles": [
+    {
+      "id": "data",
+      "title": "Data Analyst",
+      "skills": [
+        "python",
+        "sql"
+      ]
+    },
+    {
+      "id": "java",
+      "title": "Java Developer",
+      "skills": [
+        "java"
+      ]
+    },
+    {
+      "id": "docker",
+      "title": "Docker Engineer",
+      "skills": [
+        "docker"
+      ]
+    },
+    {
+      "id": "react",
+      "title": "React Developer",
+      "skills": [
+        "react"
+      ]
+    },
+    {
+      "id": "python",
+      "title": "Python Developer",
+      "skills": [
+        "python"
+      ]
+    },
+    {
+      "id": "js",
+      "title": "JavaScript Developer",
+      "skills": [
+        "javascript"
+      ]
+    },
+    {
+      "id": "sql",
+      "title": "SQL Analyst",
+      "skills": [
+        "sql"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "query": "Python and SQL. No experience with Java.",
+      "expected": [
+        "python",
+        "sql"
+      ],
+      "relevant": [
+        "data",
+        "python",
+        "sql"
+      ]
+    },
+    {
+      "query": "Java bilmayman. Python, SQL.",
+      "expected": [
+        "python",
+        "sql"
+      ],
+      "relevant": [
+        "data",
+        "python",
+        "sql"
+      ]
+    },
+    {
+      "query": "Python, SQL. Не знаю Java.",
+      "expected": [
+        "python",
+        "sql"
+      ],
+      "relevant": [
+        "data",
+        "python",
+        "sql"
+      ]
+    },
+    {
+      "query": "Never used Docker. Python.",
+      "expected": [
+        "python"
+      ],
+      "relevant": [
+        "python"
+      ]
+    },
+    {
+      "query": "No Java experience. Java exercises completed.",
+      "expected": [
+        "java"
+      ],
+      "relevant": [
+        "java"
+      ]
+    },
+    {
+      "query": "Не использовала React. JavaScript.",
+      "expected": [
+        "javascript"
+      ],
+      "relevant": [
+        "js"
+      ]
+    },
+    {
+      "query": "Docker bo'yicha tajribam yo'q; SQL.",
+      "expected": [
+        "sql"
+      ],
+      "relevant": [
+        "sql"
+      ]
+    },
+    {
+      "query": "Python and SQL.",
+      "expected": [
+        "python",
+        "sql"
+      ],
+      "relevant": [
+        "data",
+        "python",
+        "sql"
+      ]
+    }
+  ]
+}
