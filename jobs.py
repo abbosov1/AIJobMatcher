@@ -44,6 +44,27 @@ def skills(s):
     return result
 
 
+
+def cv_evidence(text):
+    """Exclude only explicit negative declarations; do not infer proficiency."""
+    value = re.sub(r"[’‘ʻʼ`]", "'", text.lower())
+    value = re.sub(r"[^\w+#.']+|_", " ", value)
+    value = re.sub(r"\.(?!\w)", " ", value)
+    value = " " + " ".join(value.split()) + " "
+    initial = value
+    phrases = sorted({term.replace("-", " ") for skill in SKILLS
+                      for term in (skill, *ALIASES.get(skill, ()))}, key=len, reverse=True)
+    for phrase in phrases:
+        word = re.escape(phrase)
+        rules = [
+            r"(?:no experience (?:with|in|of)|never used|not familiar with|нет опыта (?:с|в)|не знаю|не использовал|не использовала) " + word,
+            "no " + word + " experience",
+            word + r" (?:bo'yicha tajribam yo'q|tajribam yo'q|bilmayman|bo'yicha tajribam yoq)",
+        ]
+        for rule in rules:
+            value = re.sub(r"(?<= )" + rule + r"(?= )", " ", value)
+    return text if value == initial else " ".join(value.split())
+
 @lru_cache
 def encoder():
     from e5 import E5
@@ -80,7 +101,9 @@ def vectors():
 def match(q, k=6):
     if len(q.strip()) < 4:
         raise ValueError("Ko‘nikmalarni yozing")
-    q = q[:6000]
+    q = cv_evidence(q[:6000])
+    if not q:
+        return []
     found = skills(q)
     items = corpus()
     sim = vectors() @ encoder().encode([q], query=True)[0]
