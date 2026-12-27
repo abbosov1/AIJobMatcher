@@ -10,7 +10,7 @@ html('#work',`<div class="split"><div class="stack">
 <label><input type="checkbox" id="e5"> E5 semantik tahlili · 150 MB</label><button id="match">Mos lavozimlarni topish →</button></form>
 <aside id="skills" class="panel"></aside><div class="panel stack"><h2>O‘z vakansiyangiz</h2><label>Vakansiya talablarini joylang<textarea id="target" rows="4" placeholder="Python, ML, SQL, Kubernetes…"></textarea></label><button class="light" id="compare">CV bilan solishtirish</button><div id="diff"></div></div></div>
 <div class="panel"><div class="between"><h2>Mos lavozimlar</h2><button class="sm light" id="save">TXT ↓</button></div><small id="summary"></small><div id="matches"></div></div></div>`)
-import {normal,extract} from './skills.mjs'
+import {normal,extract,cvEvidence,lexicalScore} from './skills.mjs'
 const find=t=>extract(t,skills)
 let revision=0
 let vec,results=[]
@@ -39,11 +39,11 @@ for(const selector of ['#cv','#title','#e5'])$(selector).addEventListener('input
 
 async function match(){
  const token=++revision
- const q=$('#cv').value.trim(),user=new Set(find(q)),title=$('#title').value.toLowerCase().trim()
- if(!q)throw Error('Matn kiriting')
+ const original=$('#cv').value.trim(),q=cvEvidence(original,skills),user=new Set(find(q)),title=$('#title').value.toLowerCase().trim()
+ if(!original)throw Error('Matn kiriting')
  let query,method='Ko‘nikma va kalit so‘z'
- html('#skills','<h2>Aniqlangan ko‘nikmalar</h2>'+tags([...user]))
- if($('#e5').checked){
+ html('#skills','<h2>CV’da uchragan ko‘nikmalar</h2>'+tags([...user]))
+ if($('#e5').checked&&q){
   notice('E5 yuklanmoqda. Dastlabki hisob biroz vaqt oladi…')
   try{
    const encoder=await import('./e5.bundle.js')
@@ -51,11 +51,10 @@ async function match(){
    query=await encoder.encode(q.slice(0,1200),true);if(token!==revision)return;method='E5 va ko‘nikmalar';notice('')
   }catch(e){if(token!==revision)return;$('#e5').checked=false;notice('E5 yuklanmadi. Kalit so‘zlar bo‘yicha natijalar chiqdi.',true)}
  }
- let terms=new Set(normal(q).split(' ').filter(w=>w.length>2))
+ const terms=new Set(normal(q).split(' ').filter(w=>w.length>2))
  results=items.map((r,i)=>{
   let yes=r.skills.filter(k=>user.has(k)).length
-  let text=new Set(normal(r.title).split(' ').filter(t=>terms.has(t))).size
-  let score=.85*yes/Math.sqrt(Math.max(1,user.size*r.skills.length))+.15*Math.min(text/2,1)
+  let score=lexicalScore(q,user,r,terms)
   if(query){let v=0;for(let j=0;j<384;j++)v+=vec.v[i*384+j]*query[j];score=v*vec.s[i]+.14*yes/Math.max(1,user.size)}
   return {...r,score}
  }).filter(r=>r.score>0&&r.title.toLowerCase().includes(title)).sort((a,b)=>b.score-a.score).slice(0,12)
@@ -68,6 +67,6 @@ $('#file').onchange=action(async e=>{let parts=await read(e.target.files[0],null
 $('#form').onsubmit=action(async()=>{$('#match').disabled=true;try{await match()}finally{$('#match').disabled=false}})
 $('#sample').onclick=action(async()=>{$('#cv').value=sample;$('#file').value='';$('#title').value='';await match()})
 $('#target').oninput=()=>$('#diff').replaceChildren()
-$('#compare').onclick=()=>{const req=find($('#target').value);html('#diff',req.length?compare(req,new Set(find($('#cv').value))):'Ro‘yxatdan tanish ko‘nikma topilmadi.')}
+$('#compare').onclick=()=>{const req=find($('#target').value);html('#diff',req.length?compare(req,new Set(find(cvEvidence($('#cv').value,skills)))):'Ro‘yxatdan tanish ko‘nikma topilmadi.')}
 $('#save').onclick=()=>save('roles.txt',$('#matches').innerText)
 await match()
