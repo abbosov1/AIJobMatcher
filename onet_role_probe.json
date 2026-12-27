@@ -1,0 +1,154 @@
+{
+  "source": "O*NET-SOC 2019 taxonomy, occupations in the data collection plan, U.S. Department of Labor, Employment and Training Administration",
+  "source_url": "https://www.onetcenter.org/taxonomy/2019/data_coll.html",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "modifications": "Selected codes/titles; original short paraphrases of descriptions. Queries are independently written hypothetical task scenarios; labels are intended occupation codes, fixed before inference.",
+  "roles": [
+    {
+      "id": "15-2051.00",
+      "title": "Data Scientists",
+      "description": "Build predictive models from structured and unstructured data, using machine learning and visual analytics."
+    },
+    {
+      "id": "15-2051.01",
+      "title": "Business Intelligence Analysts",
+      "description": "Query repositories to identify market and financial trends and produce business reports."
+    },
+    {
+      "id": "15-1242.00",
+      "title": "Database Administrators",
+      "description": "Maintain reliable databases, resolve performance and scaling problems, administer data security."
+    },
+    {
+      "id": "15-1243.00",
+      "title": "Database Architects",
+      "description": "Design relational database structures and enterprise data warehouse models and standards."
+    },
+    {
+      "id": "15-1252.00",
+      "title": "Software Developers",
+      "description": "Develop and improve computer software based on user needs and system specifications."
+    },
+    {
+      "id": "15-1253.00",
+      "title": "Software Quality Assurance Analysts and Testers",
+      "description": "Execute software tests, investigate defects and report issues before releases."
+    },
+    {
+      "id": "15-1254.00",
+      "title": "Web Developers",
+      "description": "Create websites and web applications, optimize browser compatibility and server-side performance."
+    },
+    {
+      "id": "15-1255.00",
+      "title": "Web and Digital Interface Designers",
+      "description": "Design and test digital layouts, navigation, accessibility and interface usability."
+    },
+    {
+      "id": "13-1161.00",
+      "title": "Market Research Analysts and Marketing Specialists",
+      "description": "Study consumer demand, competitors and marketing campaign opportunities."
+    },
+    {
+      "id": "13-2011.00",
+      "title": "Accountants and Auditors",
+      "description": "Review bookkeeping records, prepare financial statements and examine accounting reports."
+    },
+    {
+      "id": "13-2031.00",
+      "title": "Budget Analysts",
+      "description": "Review budget estimates and spending reports for accuracy and compliance."
+    },
+    {
+      "id": "13-2051.00",
+      "title": "Financial and Investment Analysts",
+      "description": "Analyze investment programs and financial data to assess the value of businesses."
+    }
+  ],
+  "queries": [
+    {
+      "language": "en",
+      "query": "Build classifiers and extract patterns from large piles of raw information.",
+      "relevant": [
+        "15-2051.00"
+      ]
+    },
+    {
+      "language": "uz",
+      "query": "Kompaniya ma'lumotlar bazalarida sekin so'rovlarni aniqlash, barqaror ishlashini ta'minlash.",
+      "relevant": [
+        "15-1242.00"
+      ]
+    },
+    {
+      "language": "ru",
+      "query": "Проектировать структуру корпоративного хранилища данных и связи между таблицами.",
+      "relevant": [
+        "15-1243.00"
+      ]
+    },
+    {
+      "language": "en",
+      "query": "Check accessibility and prototype navigation screens for a digital service.",
+      "relevant": [
+        "15-1255.00"
+      ]
+    },
+    {
+      "language": "uz",
+      "query": "Dastur chiqarilishidan oldin xatolarini topish, tekshirish va hujjatlashtirish.",
+      "relevant": [
+        "15-1253.00"
+      ]
+    },
+    {
+      "language": "ru",
+      "query": "Создавать веб-приложения, обеспечивать работу в разных браузерах.",
+      "relevant": [
+        "15-1254.00"
+      ]
+    },
+    {
+      "language": "en",
+      "query": "Implement a computer program that meets the user's requirements and improve existing code.",
+      "relevant": [
+        "15-1252.00"
+      ]
+    },
+    {
+      "language": "uz",
+      "query": "Xaridorlarning talabini o'rganish, reklama kampaniyasini rejalash va raqobatchilarni tahlil qilish.",
+      "relevant": [
+        "13-1161.00"
+      ]
+    },
+    {
+      "language": "ru",
+      "query": "Проверять бухгалтерские документы и составлять финансовую отчётность.",
+      "relevant": [
+        "13-2011.00"
+      ]
+    },
+    {
+      "language": "en",
+      "query": "Track planned expenditures against actual amounts and check budget compliance.",
+      "relevant": [
+        "13-2031.00"
+      ]
+    },
+    {
+      "language": "uz",
+      "query": "Kompaniyaning qiymatini va investitsiya imkoniyatlarini moliyaviy tahlil qilish.",
+      "relevant": [
+        "13-2051.00"
+      ]
+    },
+    {
+      "language": "ru",
+      "query": "Запрашивать данные из хранилища для регулярных отчётов о рыночных тенденциях.",
+      "relevant": [
+        "15-2051.01"
+      ]
+    }
+  ]
+}

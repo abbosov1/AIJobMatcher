@@ -1,0 +1,20 @@
+# Role requirements and public taxonomy probe (2026-12-27)
+
+The pasted-vacancy comparison previously treated every detected skill as the same kind of match/gap. For example, "Python is required; Docker is not required; SQL preferred" showed Docker among the absent skills. The new display separates narrowly explicit required, optional/preferred, not-required and unspecified evidence; a not-required mention is not a gap. Contradictory cues are unspecified. Literal explicit title filters are tested on both browser lexical ranking and Python E5 entry point (Python now accepts the optional `title_filter` keyword). No inference of candidate eligibility: location, education, years of experience, legal requirements, inferred skills and complex multi-clause requirements are not hard filters. The occupation catalog skill list is only a list of mentions, not mandatory requirements; existing ranking formula and model remain unchanged.
+
+The probe uses selected titles and codes from the [O*NET-SOC 2019 taxonomy, occupations in the data collection plan](https://www.onetcenter.org/taxonomy/2019/data_coll.html), U.S. Department of Labor, Employment and Training Administration, with the [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/) and [source attribution terms](https://www.onetcenter.org/license_db.html). Changes: 12 original short paraphrases of the role descriptions, 12 independently written fictional task queries (4 each EN/UZ/RU), intended occupation code labels committed before inference. These are occupational tasks, not live vacancies, actual CVs or verified eligibility. Each query has one intended occupation, but alternative roles may also be reasonable. Small selected corpus, no independent annotators, no general accuracy/selection claim, not comparable to the 853-description corpus. Labels are not used for candidate selection or tuning. Runner uses the repo's existing match entrypoint and scoring, replacing only its corpus/index with the role fixture, and the exact pinned CPU E5 model/tokenizer/pooling/truncation. Model source [intfloat/multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) MIT, [Xenova ONNX conversion](https://huggingface.co/Xenova/multilingual-e5-small) pinned revision `761b726dd34fb83930e26aab4e9ac3899aa1fa78` verified by SHA-256. Run `python probe_onet.py` after installing runtime dependencies; only public model and tokenizer assets are required. No changes to production weights or remote deployment.
+
+Known scope: adjacent, explicit cues only; mixed or generalized text such as "experience in A and B preferred" is not reliably parsed. No applicant-level decision or hiring probability.
+
+## Measured CPU inference
+
+Executed the frozen probe from commit `3a5c88e2026bb0f5c28212c076386eebd1c56123` using the exact SHA-256/byte-count verified model and tokenizer, ONNX Runtime 1.32.0, tokenizers 0.23.3, NumPy 2.3.5 (the replay environment differs from the repository's default NumPy pin). Exit code 0. No ranking parameter changes were made using the labels.
+
+| Language | Queries | NDCG@3 | Recall@3 | Hit@1 |
+| --- | ---: | ---: | ---: | ---: |
+| English | 4 | 1.0000 | 1.0000 | 1.0000 |
+| Russian | 4 | 1.0000 | 1.0000 | 1.0000 |
+| Uzbek | 4 | 0.6577 | 0.7500 | 0.5000 |
+| All | 12 | 0.8859 | 0.9167 | 0.8333 |
+
+Uzbek failures: the intended Database Administrators occupation (15-1242.00) was absent from the top three; Software Quality Assurance Analysts and Testers (15-1253.00) ranked second, following Budget Analysts. The other two Uzbek intended codes ranked first. This is evidence of an Uzbek retrieval limitation within this diagnostic only. No post-result synonym tuning was performed. A separate larger, independently annotated multilingual test is necessary before evaluating any future retrieval change. The role-cue correction and explicit literal title filter address independently reproducible functionality; neither changes the unfiltered model's ranking. Browser E5 inference, the full 853-description corpus, and live deployment were not re-evaluated here.

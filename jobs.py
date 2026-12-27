@@ -98,7 +98,7 @@ def vectors():
     return np.load(D / "jobs.npy")
 
 
-def match(q, k=6):
+def match(q, k=6, *, title_filter=""):
     if len(q.strip()) < 4:
         raise ValueError("Ko‘nikmalarni yozing")
     q = cv_evidence(q[:6000])
@@ -112,7 +112,9 @@ def match(q, k=6):
         overlap = found.intersection(items[i]["skills"])
         return float(sim[i]) + 0.14 * len(overlap) / max(1, len(found))
 
-    top = sorted(range(len(items)), key=rank, reverse=True)[:k]
+    title_filter = title_filter.strip().lower()
+    eligible = (i for i in range(len(items)) if title_filter in items[i]["title"].lower())
+    top = sorted(eligible, key=rank, reverse=True)[:k]
     return [
         dict(
             **items[i],
