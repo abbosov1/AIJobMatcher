@@ -105,3 +105,37 @@ export function lexicalScore(q,user,role,terms=new Set(normal(q).split(' ').filt
   const text=new Set(normal(role.title).split(' ').filter(t=>terms.has(t))).size
   return .85*yes/Math.sqrt(Math.max(1,user.size*role.skills.length))+.15*Math.min(text/2,1)
 }
+
+// Deliberately narrow contextual evidence, not a general requirements parser.
+// A bare skill mention or conflicting cues stay unspecified.
+const roleCues={
+  not_required:['not required','not necessary','не требуется','не обязателен','не обязательна',"shart emas","talab qilinmaydi"],
+  optional:['optional','preferred','nice to have','желательно','необязательно','afzal',"ixtiyoriy"],
+  required:['required','mandatory','must have','требуется','обязателен','обязательна','shart','majburiy','talab qilinadi']
+}
+export function roleEvidence(text,vocabulary) {
+  const result={required:[],optional:[],not_required:[],unspecified:[]}
+  const clauses=text.split(/[;\n,]|\.(?=\s|$)/u).map(normal)
+  const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
+  const cues=Object.entries(roleCues).flatMap(([group,words])=>words.map(word=>[word,group]))
+      .sort((a,b)=>b[0].length-a[0].length)
+  const cueMap=new Map(cues), pattern=cues.map(([word])=>escape(word)).join('|')
+  for(const skill of extract(text,vocabulary)){
+    const phrase=[skill,...(aliases[skill]||[])].map(p=>escape(normal(p).trim()))
+        .sort((a,b)=>b.length-a.length).join('|')
+    const classes=new Set()
+    for(const clause of clauses){
+      for(const match of clause.matchAll(new RegExp('(?:^| )('+pattern+') (?:'+phrase+')(?= |$)','gu')))
+        classes.add(cueMap.get(match[1]))
+      for(const match of clause.matchAll(new RegExp('(?:^| )(?:'+phrase+')(?: is| are)? ('+pattern+')(?= |$)','gu')))
+        classes.add(cueMap.get(match[1]))
+    }
+    const group=classes.size===1?[...classes][0]:'unspecified'
+    result[group].push(skill)
+  }
+  return result
+}
+
+export function eligibleResult(role,titleFilter) {
+  return role.score>0 && role.title.toLowerCase().includes(titleFilter.trim().toLowerCase())
+}
