@@ -18,3 +18,4 @@ jobs:
           node-version: '22'
       - run: python -m compileall -q . && python -m unittest -v test_web
       - run: node --input-type=module --check <webapp/app.js && node --input-type=module --check <webapp/tools.js
+      - run: node --experimental-vm-modules --test test_job_matcher_app.mjs

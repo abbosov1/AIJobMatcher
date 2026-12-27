@@ -6,6 +6,8 @@ PDF yoki Word rezyumeni 853 ta vakansiya tavsifi bilan taqqoslang. Mos ko‘nikm
 
 Match a PDF or Word CV against 853 job descriptions and inspect both overlapping and missing skills.
 
+When a new CV file is being read, the previous matches, comparison and downloads are cleared. Only the newest CV upload or manual edit is used; an older file finishing later cannot overwrite it. If reading fails, retry the file or enter text. The ranking and evidence algorithms are unchanged.
+
 ## Run the web app
 
 Python 3.11+ and curl are sufficient. Run from the repository root.
