@@ -1,0 +1,327 @@
+{
+  "source": "O*NET-SOC 2019 taxonomy, occupations in the data collection plan, U.S. Department of Labor/ETA",
+  "url": "https://www.onetcenter.org/taxonomy/2019/data_coll.html",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "source_terms": "https://www.onetcenter.org/license_db.html",
+  "modifications": "Selected occupation codes/titles, original short paraphrases of public descriptions; hypothetical task queries and intended role labels authored before inference, no real applicants.",
+  "protocol": {
+    "candidate": "Append only existing canonical skill labels for explicit noncanonical alias mentions, no new aliases, to encoder input only",
+    "gate": "Each split: Uzbek NDCG@3 improves >=0.05, Uzbek recall@3 and hit@1 not lower; EN and RU individual NDCG@3, recall@3, hit@1 not lower; overall recall@3 not lower. Dev evaluated first; eval permitted only after dev pass; one candidate/one evaluation, no post-result tuning."
+  },
+  "development": {
+    "roles": [
+      {
+        "id": "43-4051.00",
+        "title": "Customer Service Representatives",
+        "description": "Answer ordinary customer questions about products and services, respond to complaints and resolve common problems."
+      },
+      {
+        "id": "13-1081.02",
+        "title": "Logistics Analysts",
+        "description": "Analyze delivery records and supply-chain processes to recommend improvements and trace shipments."
+      },
+      {
+        "id": "13-1082.00",
+        "title": "Project Management Specialists",
+        "description": "Coordinate a project's schedule, budget, staffing and procurement while guiding technical staff."
+      },
+      {
+        "id": "13-1071.00",
+        "title": "Human Resources Specialists",
+        "description": "Recruit, interview and place staff; support other personnel activities."
+      },
+      {
+        "id": "27-1024.00",
+        "title": "Graphic Designers",
+        "description": "Create visual graphics such as packaging, brand logos and promotional displays."
+      },
+      {
+        "id": "41-2031.00",
+        "title": "Retail Salespersons",
+        "description": "Sell merchandise to retail consumers and help them select goods."
+      },
+      {
+        "id": "43-3051.00",
+        "title": "Payroll and Timekeeping Clerks",
+        "description": "Record employee working hours and calculate payroll, wages and deductions."
+      },
+      {
+        "id": "13-1151.00",
+        "title": "Training and Development Specialists",
+        "description": "Organize workplace instruction and evaluate employee training needs and effectiveness."
+      }
+    ],
+    "queries": [
+      {
+        "language": "uz",
+        "query": "Telefon orqali mijozlarga xizmat ko'rsatish, mahsulotlar haqida savollarga javob berish.",
+        "relevant": [
+          "43-4051.00"
+        ]
+      },
+      {
+        "language": "uz",
+        "query": "Yetkazib berish jarayonlarini tahlil qilish va jo'natmalarni kuzatish.",
+        "relevant": [
+          "13-1081.02"
+        ]
+      },
+      {
+        "language": "uz",
+        "query": "Loyiha jadvali, xarajatlari va xodimlar ishini muvofiqlashtirish.",
+        "relevant": [
+          "13-1082.00"
+        ]
+      },
+      {
+        "language": "uz",
+        "query": "Ishga yangi xodim topish, suhbat o'tkazish va bo'sh lavozimga joylashtirish.",
+        "relevant": [
+          "13-1071.00"
+        ]
+      },
+      {
+        "language": "uz",
+        "query": "Маҳсулот қадоғи ва логотипи учун расмлар яратиш.",
+        "relevant": [
+          "27-1024.00"
+        ]
+      },
+      {
+        "language": "uz",
+        "query": "Chakana savdo do'konida xaridorlarga kiyim tanlashga yordam berish.",
+        "relevant": [
+          "41-2031.00"
+        ]
+      },
+      {
+        "language": "uz",
+        "query": "Ходимнинг иш соатини ҳисоблаб, ойлик ва ушланмаларни қайд қилиш.",
+        "relevant": [
+          "43-3051.00"
+        ]
+      },
+      {
+        "language": "uz",
+        "query": "Xodimlarning bilimga ehtiyojini aniqlash va ichki darslarni tashkil etish.",
+        "relevant": [
+          "13-1151.00"
+        ]
+      },
+      {
+        "language": "en",
+        "query": "Resolve ordinary product questions and customer complaints.",
+        "relevant": [
+          "43-4051.00"
+        ]
+      },
+      {
+        "language": "en",
+        "query": "Make visual logos and attractive package artwork.",
+        "relevant": [
+          "27-1024.00"
+        ]
+      },
+      {
+        "language": "en",
+        "query": "Schedule staff, procurement and milestones for a single project.",
+        "relevant": [
+          "13-1082.00"
+        ]
+      },
+      {
+        "language": "en",
+        "query": "Calculate working hours, pay and deductions.",
+        "relevant": [
+          "43-3051.00"
+        ]
+      },
+      {
+        "language": "ru",
+        "query": "Анализ исполнения поставок и поиск улучшений в цепочке снабжения.",
+        "relevant": [
+          "13-1081.02"
+        ]
+      },
+      {
+        "language": "ru",
+        "query": "Поиск сотрудников, проведение собеседований и размещение персонала.",
+        "relevant": [
+          "13-1071.00"
+        ]
+      },
+      {
+        "language": "ru",
+        "query": "Продажи товаров покупателям в магазине одежды.",
+        "relevant": [
+          "41-2031.00"
+        ]
+      },
+      {
+        "language": "ru",
+        "query": "Организация обучения персонала и проверка его эффективности.",
+        "relevant": [
+          "13-1151.00"
+        ]
+      }
+    ]
+  },
+  "evaluation": {
+    "roles": [
+      {
+        "id": "15-1211.00",
+        "title": "Computer Systems Analysts",
+        "description": "Evaluate information systems and business workflows, plan improvements, and integrate systems."
+      },
+      {
+        "id": "15-1231.00",
+        "title": "Computer Network Support Specialists",
+        "description": "Troubleshoot and maintain organizational network connections, servers and communications systems."
+      },
+      {
+        "id": "15-1232.00",
+        "title": "Computer User Support Specialists",
+        "description": "Help individual computer users solve hardware, printing and software problems."
+      },
+      {
+        "id": "13-1161.01",
+        "title": "Search Marketing Strategists",
+        "description": "Improve visibility in web searches and assess online content, query behavior and engagement."
+      },
+      {
+        "id": "43-3031.00",
+        "title": "Bookkeeping, Accounting, and Auditing Clerks",
+        "description": "Record numerical transactions and verify the accuracy of accounting journals and financial records."
+      },
+      {
+        "id": "41-3021.00",
+        "title": "Insurance Sales Agents",
+        "description": "Sell insurance policies covering property, vehicles, health or life."
+      },
+      {
+        "id": "41-3011.00",
+        "title": "Advertising Sales Agents",
+        "description": "Sell publication, radio, online or other advertising space and time."
+      },
+      {
+        "id": "13-2052.00",
+        "title": "Personal Financial Advisors",
+        "description": "Help clients plan personal finances and assess savings, liabilities and retirement goals."
+      }
+    ],
+    "queries": [
+      {
+        "language": "uz",
+        "query": "Korxona axborot tizimlarini tahlil qilish, jarayonlar uchun mos yechimlarni ishlab chiqish.",
+        "relevant": [
+          "15-1211.00"
+        ]
+      },
+      {
+        "language": "uz",
+        "query": "Tarmoq ulanishi uzilganda sababini tekshirib, serverlarni va aloqa qurilmalarini sozlash.",
+        "relevant": [
+          "15-1231.00"
+        ]
+      },
+      {
+        "language": "uz",
+        "query": "Printer ishlamay qolganda yoki dastur o'rnatishda kompyuter foydalanuvchisiga yordam berish.",
+        "relevant": [
+          "15-1232.00"
+        ]
+      },
+      {
+        "language": "uz",
+        "query": "Qidiruv tizimlarida saytning ko'rinishini oshirish, internetdagi so'rovlarni tahlil qilish.",
+        "relevant": [
+          "13-1161.01"
+        ]
+      },
+      {
+        "language": "uz",
+        "query": "Buxgalteriya yozuvlariga kundalik operatsiyalarni kiritish va hisoblarni solishtirish.",
+        "relevant": [
+          "43-3031.00"
+        ]
+      },
+      {
+        "language": "uz",
+        "query": "Sug'urta polislari bo'yicha sotuv, avtomobil va uy mulkini himoyalash variantlarini tushuntirish.",
+        "relevant": [
+          "41-3021.00"
+        ]
+      },
+      {
+        "language": "uz",
+        "query": "Реклама жойларини сотиш учун нашриёт ва радио билан ишлаш.",
+        "relevant": [
+          "41-3011.00"
+        ]
+      },
+      {
+        "language": "uz",
+        "query": "Шахсий даромад, жамғарма ва пенсия учун узоқ муддатли режа тузиш.",
+        "relevant": [
+          "13-2052.00"
+        ]
+      },
+      {
+        "language": "en",
+        "query": "Investigate connectivity faults and maintain an organization's data communications.",
+        "relevant": [
+          "15-1231.00"
+        ]
+      },
+      {
+        "language": "en",
+        "query": "Improve how content appears in search engine results.",
+        "relevant": [
+          "13-1161.01"
+        ]
+      },
+      {
+        "language": "en",
+        "query": "Sell insurance coverage for vehicles and homes.",
+        "relevant": [
+          "41-3021.00"
+        ]
+      },
+      {
+        "language": "en",
+        "query": "Create a long-range personal savings and retirement plan.",
+        "relevant": [
+          "13-2052.00"
+        ]
+      },
+      {
+        "language": "ru",
+        "query": "Анализ рабочих процессов предприятия и улучшение информационных систем.",
+        "relevant": [
+          "15-1211.00"
+        ]
+      },
+      {
+        "language": "ru",
+        "query": "Помощь пользователям компьютеров с принтерами и установкой программ.",
+        "relevant": [
+          "15-1232.00"
+        ]
+      },
+      {
+        "language": "ru",
+        "query": "Бухгалтерия: записывать операции в журнал и сверять суммы.",
+        "relevant": [
+          "43-3031.00"
+        ]
+      },
+      {
+        "language": "ru",
+        "query": "Продажи рекламного времени на радио и места в изданиях.",
+        "relevant": [
+          "41-3011.00"
+        ]
+      }
+    ]
+  }
+}
