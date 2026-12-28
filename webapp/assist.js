@@ -110,7 +110,7 @@ for(const f of document.querySelectorAll('input[type=file]:not([hidden])')){
  }
  if(page==='jobs'){
   count(get('#cv'),6000,'#match')
-  bar(get('#summary')).append(action('Eng mos natijani nusxalash',()=>copy(get('#matches .result')?.innerText||get('#matches article')?.innerText||'')))
+  bar(get('#summary')).append(action('Eng mos natijani nusxalash',()=>copy(get('#matches')?.dataset.roleExportFirst||'')))
  }
  if(page==='traffic'){
   const s=get('#frame')

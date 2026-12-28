@@ -13,8 +13,14 @@ html('#work',`<div class="split"><div class="stack">
 import {normal,extract,cvEvidence,lexicalScore,roleEvidence,eligibleResult} from './skills.mjs'
 const find=t=>extract(t,skills)
 let revision=0,uploadRevision=0,uploading=false,matching=false
-let vec,results=[]
+let vec,results=[],resultTexts=[]
 const tags=list=>list.map(k=>`<span class="badge">${esc(k)}</span>`).join('')||'—'
+function roleText(role,user,i){
+ const yes=role.skills.filter(k=>user.has(k)),no=role.skills.filter(k=>!user.has(k))
+ return [`${i+1} · ${role.company??''}`,role.title??'','CV’da va matnda uchraydi',
+  `${yes.length} / ${role.skills.length}`,yes.join(', ')||'—',
+  'CV’da uchramadi · '+(no.join(', ')||'—')].join('\n')
+}
 function compare(keys,user){
  let yes=keys.filter(k=>user.has(k)),no=keys.filter(k=>!user.has(k))
  return `${bar('CV’da va matnda uchraydi',yes.length/Math.max(1,keys.length),yes.length+' / '+keys.length)}${tags(yes)}<small>CV’da uchramadi · ${esc(no.join(', ')||'—')}</small>`
@@ -36,7 +42,7 @@ function syncControls(){
  $('#compare').disabled=uploading
 }
 function clearResults(summary){
- results=[];$('#diff').replaceChildren();$('#skills').replaceChildren()
+ results=[];resultTexts=[];$('#matches').dataset.roleExportFirst='';$('#diff').replaceChildren();$('#skills').replaceChildren()
  $('#planSave').disabled=true;$('#planSave').onclick=null;$('#save').disabled=true
  $('#gaps').textContent='Qayta qidiring.'
  $('#summary').textContent=summary;$('#matches').replaceChildren()
@@ -82,7 +88,9 @@ async function match(){
  learningPlan(user)
  $('#summary').textContent=method+' · '+results.length+' ta natija'
  html('#matches',results.map((r,i)=>`<article class="result"><small>${i+1} · ${esc(r.company)}</small><h3>${esc(r.title)}</h3>${compare(r.skills,user)}</article>`).join('')||'<p>Moslik yo‘q. Ko‘nikmalarni aniqlashtiring yoki E5’ni tanlang.</p>')
- $('#save').disabled=!results.length
+ resultTexts=results.map((r,i)=>roleText(r,user,i))
+ $('#matches').dataset.roleExportFirst=resultTexts[0]||''
+ $('#save').disabled=!resultTexts.length
  }catch(e){
   if(token===revision){clearResults('Qayta qidiring.');notice(e.message||String(e),true)}
  }finally{
@@ -119,5 +127,5 @@ $('#compare').onclick=()=>{
    '<section><h3>'+labels[group]+'</h3>'+(group==='not_required'?tags(keys):compare(keys,user))+'</section>'
  ).join('')||'Ro‘yxatdan tanish ko‘nikma topilmadi.')
 }
-$('#save').onclick=()=>{if(!$('#save').disabled&&results.length)save('roles.txt',$('#matches').innerText)}
+$('#save').onclick=()=>{if(!$('#save').disabled&&resultTexts.length)save('roles.txt',resultTexts.join('\n'))}
 await match()
