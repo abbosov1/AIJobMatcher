@@ -120,6 +120,25 @@ export function roleEvidence(text,vocabulary) {
   const cues=Object.entries(roleCues).flatMap(([group,words])=>words.map(word=>[word,group]))
       .sort((a,b)=>b[0].length-a[0].length)
   const cueMap=new Map(cues), pattern=cues.map(([word])=>escape(word)).join('|')
+  // A closed OR list describes an alternative, not individual requirements.
+  // Recognize only exact adjacent known skills with an explicit required cue.
+  // Keep separate clauses authoritative and leave other prose to existing rules.
+  const requiredAlternatives=new Set()
+  const prefix=new RegExp('^('+pattern+') (.+)$','u')
+  const suffix=new RegExp('^(.+?)(?: is| are)? ('+pattern+')$','u')
+  for(const clause of clauses){
+    const value=clause.trim()
+    const before=prefix.exec(value), after=suffix.exec(value)
+    const body=before&&cueMap.get(before[1])==='required'?before[2]:
+      after&&cueMap.get(after[2])==='required'?after[1]:null
+    if(!body)continue
+    const parts=body.split(/ (?:or|yoki|или) /u)
+    if(parts.length<2)continue
+    const keys=parts.map(part=>vocabulary.filter(skill=>
+      [skill,...(aliases[skill]||[])].some(alias=>normal(alias).trim()===part)))
+    if(keys.some(matches=>matches.length!==1)||new Set(keys.map(matches=>matches[0])).size<2)continue
+    requiredAlternatives.add(clause)
+  }
   // Extend only explicit cue headings with a closed list of known skill names.
   // A mixed or unknown item invalidates the whole list; normal direct evidence
   // still applies, and conflicting groups are resolved as unspecified below.
@@ -152,6 +171,7 @@ export function roleEvidence(text,vocabulary) {
         .sort((a,b)=>b.length-a.length).join('|')
     const classes=new Set(explicit.get(skill)||[])
     for(const clause of clauses){
+      if(requiredAlternatives.has(clause))continue
       for(const match of clause.matchAll(new RegExp('(?:^| )('+pattern+') (?:'+phrase+')(?= |$)','gu')))
         classes.add(cueMap.get(match[1]))
       for(const match of clause.matchAll(new RegExp('(?:^| )(?:'+phrase+')(?: is| are)? ('+pattern+')(?= |$)','gu')))
