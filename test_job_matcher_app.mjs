@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import {readFileSync} from 'node:fs'
+import {roleEvidence,extract} from './webapp/skills.mjs'
 import {SourceTextModule,createContext} from 'node:vm'
 
 const source=name=>readFileSync(new URL('./webapp/'+name,import.meta.url),'utf8')
@@ -13,7 +14,7 @@ const items=[
  {title:'Data analyst',company:'Fictional D',skills:['excel','sql']}
 ]
 function deferred(){let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b});return {promise,resolve,reject}}
-async function app(){
+async function app(catalog={skills,items}){
  const elements=new Map(),downloads=[],blobs=new Map()
  const $=selector=>{
   if(!elements.has(selector))elements.set(selector,{
@@ -27,7 +28,7 @@ async function app(){
  const context=createContext({
   console:{warn(){}},Blob,URL:{createObjectURL(blob){const url='blob:'+blobs.size;blobs.set(url,blob);return url},revokeObjectURL(){}},
   document:{querySelector:$,createElement(){return {click(){downloads.push({name:this.download,blob:blobs.get(this.href)})}}}},
-  setTimeout(){},fetch:async name=>{assert.equal(name,'jobs.json');return {ok:true,json:async()=>({skills,items})}}
+  setTimeout(){},fetch:async name=>{assert.equal(name,'jobs.json');return {ok:true,json:async()=>catalog}}
  })
  const modules=new Map(['app.js','tools.js','reader.js','skills.mjs'].map(name=>[name,new SourceTextModule(source(name),{context,identifier:name})]))
  const entry=modules.get('app.js');await entry.link(spec=>modules.get(spec.slice(2)));await entry.evaluate()
@@ -100,4 +101,79 @@ test('typed and uploaded equivalent CVs preserve the same ranking and evidence',
  assert.equal(a.$('#summary').textContent,b.$('#summary').textContent)
  a.$('#target').value=b.$('#target').value='Python required, JavaScript optional'
  a.click('#compare');b.click('#compare');assert.equal(a.$('#diff').innerHTML,b.$('#diff').innerHTML)
+})
+
+// Vocabulary from the published 112595-byte jobs.json snapshot at HF commit
+// 042be52e3bc976d6ea17a588388903fa1247092a (SHA-256
+// ff6f81176580382749902806b3bef34c5c9a3c77093484abdb0f85f93e1ab700).
+// Tests remain offline and contain no personal CV or live vacancy claims.
+const fullVocabulary=["python","java","sql","mysql","javascript","typescript","c#","c++","excel","sales","analysis","recruiting","figma","marketing","accounting","finance","customer service","leadership","communication","testing","aws","azure","docker","kubernetes","linux","git","react","node.js","java spring","spring","go","machine learning","ai","deep learning","tableau","power bi","postgresql","design","analytics","security","management","data science","cloud","product management","engineering","devops","software","django","fastapi","nlp","pandas","tensorflow","pytorch","spark","hadoop"]
+const requirementTargets=[
+ ["en-live","Fictional backend vacancy. Required: Python, FastAPI, PostgreSQL, Docker, Kubernetes. Git experience helpful.",{"required":["python","fastapi","postgresql","docker","kubernetes"],"unspecified":["git"]}],
+ ["en-explicit","Required: Python, Docker, Postgres. Preferred: Git, SQL.",{"required":["python","docker","postgresql"],"optional":["git","sql"]}],
+ ["en-headings","Vacancy overview\nMandatory:\n- Python\n- Node.js\n- Git\nOptional:\n- Docker\n- SQL",{"required":["python","node.js","git"],"optional":["docker","sql"]}],
+ ["en-negated","Required: Python, Docker. Not required: Kubernetes, Git.",{"required":["python","docker"],"not_required":["kubernetes","git"]}],
+ ["uz-explicit","Majburiy: Python, PostgreSQL, FastAPI. Ixtiyoriy: Git, Docker.",{"required":["python","postgresql","fastapi"],"optional":["git","docker"]}],
+ ["uz-headings","Vacansiya tavsifi\nTalab qilinadi:\n• Python\n• SQL\n• Django\nAfzal:\n• Docker\n• Git",{"required":["python","sql","django"],"optional":["docker","git"]}],
+ ["uz-negated","Shart: Python, Docker. Shart emas: Kubernetes, Git.",{"required":["python","docker"],"not_required":["kubernetes","git"]}],
+ ["ru-explicit","Требуется: Python, PostgreSQL, FastAPI. Желательно: Git, Docker.",{"required":["python","postgresql","fastapi"],"optional":["git","docker"]}],
+ ["ru-headings","Описание вакансии\nОбязателен:\n- Python\n- SQL\n- Django\nЖелательно:\n- Docker\n- Git",{"required":["python","sql","django"],"optional":["docker","git"]}],
+ ["ru-negated","Требуется: Python, Docker. Не требуется: Kubernetes, Git.",{"required":["python","docker"],"not_required":["kubernetes","git"]}],
+ ["mixed-conflict","Required: Python, Docker; Optional: Docker, Git.",{"required":["python"],"optional":["git"],"unspecified":["docker"]}]
+]
+const requirementControls=[
+ ["bare","Python, Docker, SQL",{"required":[],"optional":[],"not_required":[],"unspecified":["python","sql","docker"]}],
+ ["mixed-inline","Required: Python, Docker optional, Git",{"required":["python"],"optional":["docker"],"not_required":[],"unspecified":["git"]}],
+ ["mixed-inline-negated","Required: Python, Docker not required, Git",{"required":["python"],"optional":[],"not_required":["docker"],"unspecified":["git"]}],
+ ["prose","Required: Python, Docker is helpful, Git",{"required":["python"],"optional":[],"not_required":[],"unspecified":["docker","git"]}],
+ ["mixed-list-unrecognized","Required: Python, Docker and company-specific tooling",{"required":["python"],"optional":[],"not_required":[],"unspecified":["docker"]}],
+ ["semicolon","Python required; Docker optional; Git not required",{"required":["python"],"optional":["docker"],"not_required":["git"],"unspecified":[]}],
+ ["near-heading","We discussed the required: Python, Docker",{"required":["python"],"optional":[],"not_required":[],"unspecified":["docker"]}],
+ ["question","Required: Python, Docker?",{"required":["python"],"optional":[],"not_required":[],"unspecified":["docker"]}],
+ ["alternative","Required: Python or Docker",{"required":["python"],"optional":[],"not_required":[],"unspecified":["docker"]}],
+ ["negated-heading","Not required: Python is helpful, Docker",{"required":[],"optional":[],"not_required":["python"],"unspecified":["docker"]}],
+ ["untagged","Skills: Python, Docker, Git",{"required":[],"optional":[],"not_required":[],"unspecified":["python","docker","git"]}],
+ ["postfix","Python is required, Docker is preferred",{"required":["python"],"optional":["docker"],"not_required":[],"unspecified":[]}],
+ ["conflict","Python required; Python optional; Docker",{"required":[],"optional":[],"not_required":[],"unspecified":["python","docker"]}],
+ ["ru-single","Python требуется; Docker желательно; SQL не требуется",{"required":["python"],"optional":["docker"],"not_required":["sql"],"unspecified":[]}],
+ ["uz-single","Python shart; Docker afzal; Git shart emas",{"required":["python"],"optional":["docker"],"not_required":["git"],"unspecified":[]}],
+ ["negative-cv","Python is not required; Docker optional; SQL",{"required":[],"optional":["docker"],"not_required":["python"],"unspecified":["sql"]}],
+ ["explicit-semicolon-bound","Required: Python; Docker; Git",{"required":["python"],"optional":[],"not_required":[],"unspecified":["docker","git"]}],
+ ["mixed-newline","Required:\nPython\nDocker optional\nGit",{"required":[],"optional":["docker"],"not_required":[],"unspecified":["python","git"]}],
+ ["quoted","The phrase 'Required: Python, Docker' is an example.",{"required":[],"optional":[],"not_required":[],"unspecified":["python"]}],
+ ["body-prefix","Required qualifications include Python and Docker. Git is helpful.",{"required":[],"optional":[],"not_required":[],"unspecified":["python","docker","git"]}]
+]
+function canonicalGroups(value){
+ return Object.fromEntries(['required','optional','not_required','unspecified'].map(group=>[group,[...(value[group]||[])].sort()]))
+}
+for(const [id,text,expected] of requirementTargets)test('explicit list: '+id,()=>{
+ const actual=roleEvidence(text,fullVocabulary)
+ assert.deepEqual(canonicalGroups(actual),canonicalGroups(expected))
+ assert.deepEqual(Object.values(actual).flat().sort(),extract(text,fullVocabulary).sort())
+})
+for(const [id,text,expected] of requirementControls)test('requirement evidence control: '+id,()=>{
+ assert.deepEqual(roleEvidence(text,fullVocabulary),expected)
+})
+test('own vacancy clearly shows the missing mandatory skill using the actual vocabulary',async()=>{
+ const a=await app({skills:fullVocabulary,items})
+ a.input('#cv','Fictional profile: backend developer. Python, FastAPI, Django, PostgreSQL, REST APIs, Docker, Git. Built a toy inventory API and wrote unit tests. No contact details.')
+ await a.search()
+ const results=a.$('#matches').innerHTML
+ a.$('#target').value=requirementTargets[0][1]
+ a.click('#compare')
+ const groups=a.$('#diff').innerHTML.split('</section>')
+ assert.match(groups[0],/Aniq majburiy deb yozilgan/)
+ assert.match(groups[0],/4 \/ 5/)
+ for(const key of ['python','docker','postgresql','fastapi'])assert.match(groups[0],new RegExp('>'+key+'<'))
+ assert.match(groups[0],/CV’da uchramadi · kubernetes/)
+ assert.doesNotMatch(groups[0],/>git</)
+ assert.match(groups[1],/Talab darajasi noaniq/)
+ assert.match(groups[1],/>git</)
+ assert.equal(a.$('#matches').innerHTML,results)
+})
+test('bounded repeated list delimiters remain deterministic and conservative',()=>{
+ const malformed='Required: Python,'+','.repeat(5982)
+ const repeated=('Required: Python, Docker; ').repeat(220)
+ assert.deepEqual(roleEvidence(malformed,fullVocabulary),{required:['python'],optional:[],not_required:[],unspecified:[]})
+ assert.deepEqual(roleEvidence(repeated,fullVocabulary),{required:['python','docker'],optional:[],not_required:[],unspecified:[]})
 })

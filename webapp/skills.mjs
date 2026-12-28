@@ -120,10 +120,37 @@ export function roleEvidence(text,vocabulary) {
   const cues=Object.entries(roleCues).flatMap(([group,words])=>words.map(word=>[word,group]))
       .sort((a,b)=>b[0].length-a[0].length)
   const cueMap=new Map(cues), pattern=cues.map(([word])=>escape(word)).join('|')
+  // Extend only explicit cue headings with a closed list of known skill names.
+  // A mixed or unknown item invalidates the whole list; normal direct evidence
+  // still applies, and conflicting groups are resolved as unspecified below.
+  const explicit=new Map()
+  const blocks=text.split(new RegExp('(?:;|\\.(?=\\s|$)|\\n(?=[\\t ]*(?:'+pattern+')\\s*:))','giu'))
+  const heading=new RegExp('^('+pattern+')\\s*:\\s*([\\s\\S]+)$','iu')
+  for(const block of blocks){
+    const match=heading.exec(block.trim())
+    if(!match)continue
+    const group=cueMap.get(normal(match[1]).trim())
+    if(!group)continue
+    const parts=match[2].split(/[,\n]/u).map(item=>item.trim().replace(/^[-•*]\s+/u,''))
+    if(!parts.length)continue
+    const keys=[]
+    for(const part of parts){
+      if(!part||!/^[\p{L}\p{N}+#.'’‘ʻʼ\x60 -]+$/u.test(part))break
+      const normalized=normal(part).trim()
+      const matches=vocabulary.filter(skill=>[skill,...(aliases[skill]||[])].some(alias=>normal(alias).trim()===normalized))
+      if(matches.length!==1)break
+      keys.push(matches[0])
+    }
+    if(keys.length!==parts.length)continue
+    for(const key of keys){
+      if(!explicit.has(key))explicit.set(key,new Set())
+      explicit.get(key).add(group)
+    }
+  }
   for(const skill of extract(text,vocabulary)){
     const phrase=[skill,...(aliases[skill]||[])].map(p=>escape(normal(p).trim()))
         .sort((a,b)=>b.length-a.length).join('|')
-    const classes=new Set()
+    const classes=new Set(explicit.get(skill)||[])
     for(const clause of clauses){
       for(const match of clause.matchAll(new RegExp('(?:^| )('+pattern+') (?:'+phrase+')(?= |$)','gu')))
         classes.add(cueMap.get(match[1]))

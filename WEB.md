@@ -6,7 +6,9 @@ PDF yoki Word rezyumeni 853 ta vakansiya tavsifi bilan taqqoslang. Mos ko‘nikm
 
 Match a PDF or Word CV against 853 job descriptions and inspect both overlapping and missing skills.
 
-When a new CV file is being read, the previous matches, comparison and downloads are cleared. Only the newest CV upload or manual edit is used; an older file finishing later cannot overwrite it. If reading fails, retry the file or enter text. The ranking and evidence algorithms are unchanged. Use text-bearing PDF, DOCX or TXT CVs; image-only scans and OCR are not supported in this app.
+When a new CV file is being read, the previous matches, comparison and downloads are cleared. Only the newest CV upload or manual edit is used; an older file finishing later cannot overwrite it. If reading fails, retry the file or enter text. The CV upload protections do not change ranking. Use text-bearing PDF, DOCX or TXT CVs; image-only scans and OCR are not supported in this app.
+
+A vacancy comparison can recognize an explicit `Required: Python, Docker` or `Talab qilinadi: Python, Docker` list when all list items are known skill names. Explicit optional and not-required headings are handled separately. Mixed, unknown or conflicting wording is not expanded into implied requirements; the existing direct evidence rules still apply. A skill absent from CV text is not proof that a person lacks it.
 
 ## Run the web app
 
