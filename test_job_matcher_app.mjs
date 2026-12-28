@@ -130,7 +130,7 @@ const requirementControls=[
  ["semicolon","Python required; Docker optional; Git not required",{"required":["python"],"optional":["docker"],"not_required":["git"],"unspecified":[]}],
  ["near-heading","We discussed the required: Python, Docker",{"required":["python"],"optional":[],"not_required":[],"unspecified":["docker"]}],
  ["question","Required: Python, Docker?",{"required":["python"],"optional":[],"not_required":[],"unspecified":["docker"]}],
- ["alternative","Required: Python or Docker",{"required":["python"],"optional":[],"not_required":[],"unspecified":["docker"]}],
+ ["alternative","Required: Python or Docker",{"required":[],"optional":[],"not_required":[],"unspecified":["python","docker"]}],
  ["negated-heading","Not required: Python is helpful, Docker",{"required":[],"optional":[],"not_required":["python"],"unspecified":["docker"]}],
  ["untagged","Skills: Python, Docker, Git",{"required":[],"optional":[],"not_required":[],"unspecified":["python","docker","git"]}],
  ["postfix","Python is required, Docker is preferred",{"required":["python"],"optional":["docker"],"not_required":[],"unspecified":[]}],
@@ -293,4 +293,45 @@ test('role export single/missing-none and no matched skill; search/cv/failed res
  assert.equal(a.$('#matches').dataset.roleExportFirst,'')
  assert.equal(a.$('#save').disabled,true)
  assert.equal(a.downloads.length,1)
+})
+
+test('closed required alternatives in EN UZ RU are not individual mandatory skills',()=>{
+ const cases=[
+  ["Required: Django or FastAPI.",[],["django","fastapi"]],
+  ["Shart: Django yoki FastAPI.",[],["django","fastapi"]],
+  ["Требуется: Django или FastAPI.",[],["django","fastapi"]],
+  ["Django or FastAPI required.",[],["django","fastapi"]],
+  ["Required: Python or Docker or Git.",[],["python","docker","git"]],
+  ["Required: Python. Required: Python or Docker.",["python"],["docker"]],
+  ["Required: Python or Docker; Docker required.",["docker"],["python"]],
+  ["Required: Python. For serving, Django or FastAPI.",["python"],["django","fastapi"]],
+  ["Required: Django, FastAPI.",["django","fastapi"],[]],
+  ["Required: PostgreSQL or Postgres.",["postgresql"],[]],
+  ["Required: Django/FastAPI.",["django"],["fastapi"]],
+  ["Required: Django or FastAPI and internal tooling.",["django"],["fastapi"]],
+  ["Required: Python, Docker or Git.",["python"],["docker","git"]]
+ ]
+ for(const [text,required,unspecified] of cases)
+  assert.deepEqual(roleEvidence(text,fullVocabulary),{required,optional:[],not_required:[],unspecified},text)
+ assert.deepEqual(roleEvidence("Docker not required; Python required.",fullVocabulary),
+  {required:["python"],optional:[],not_required:["docker"],unspecified:[]})
+ assert.deepEqual(roleEvidence("Optional: Django or FastAPI.",fullVocabulary),
+  {required:[],optional:["django"],not_required:[],unspecified:["fastapi"]})
+ assert.deepEqual(roleEvidence("Not required: Django or FastAPI.",fullVocabulary),
+  {required:[],optional:[],not_required:["django"],unspecified:["fastapi"]})
+})
+test('Docker-only fictional CV does not show a false mandatory Python gap for an OR clause',async()=>{
+ const a=await app({skills:fullVocabulary,items})
+ a.input('#cv','Docker');await a.search()
+ const results=a.$('#matches').innerHTML
+ a.$('#target').value='Required: Python or Docker'
+ a.click('#compare')
+ assert.doesNotMatch(a.$('#diff').innerHTML,/Aniq majburiy deb yozilgan/)
+ assert.match(a.$('#diff').innerHTML,/Talab darajasi noaniq/)
+ assert.equal(a.$('#matches').innerHTML,results)
+ a.$('#target').value='Required: Python, Docker'
+ a.click('#compare')
+ assert.match(a.$('#diff').innerHTML,/Aniq majburiy deb yozilgan/)
+ assert.match(a.$('#diff').innerHTML,/1 \/ 2/)
+ assert.match(a.$('#diff').innerHTML,/CV’da uchramadi · python/)
 })
