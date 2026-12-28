@@ -18,7 +18,7 @@ async function app(catalog={skills,items}){
  const elements=new Map(),downloads=[],blobs=new Map()
  const $=selector=>{
   if(!elements.has(selector))elements.set(selector,{
-   value:selector==='#cv'?sample:'',checked:false,disabled:false,textContent:'',innerHTML:'',className:'',listeners:{},
+   value:selector==='#cv'?sample:'',checked:false,disabled:false,textContent:'',innerHTML:'',className:'',listeners:{},dataset:{},
    tagName:['#sample','#match','#compare','#save','#planSave'].includes(selector)?'BUTTON':'INPUT',
    get innerText(){return this.innerHTML},replaceChildren(){this.textContent='';this.innerHTML=''},
    addEventListener(event,handler){this.listeners[event]=handler},insertAdjacentHTML(){}
@@ -176,4 +176,121 @@ test('bounded repeated list delimiters remain deterministic and conservative',()
  const repeated=('Required: Python, Docker; ').repeat(220)
  assert.deepEqual(roleEvidence(malformed,fullVocabulary),{required:['python'],optional:[],not_required:[],unspecified:[]})
  assert.deepEqual(roleEvidence(repeated,fullVocabulary),{required:['python','docker'],optional:[],not_required:[],unspecified:[]})
+})
+
+
+// Actual public sample result rows observed at revision 413bb136 (read-only
+// browser, no personal CV). Fixture retains matched/missing order as displayed;
+// tests are offline and do not assert this historical catalog is current jobs.
+const exportRows=[
+ [
+  "Tempus",
+  "Engineering Lead - Analytics Platform",
+  "data science, docker, machine learning, python",
+  "ai, analysis, analytics, aws, design, engineering, software"
+ ],
+ [
+  "StrongArm Technologies",
+  "Senior Data Analyst",
+  "python, sql",
+  "analysis, analytics, design, engineering, excel, security, tableau"
+ ],
+ [
+  "Intel",
+  "System Software Development Engineer - Entry Level",
+  "docker, machine learning, python",
+  "cloud, design, engineering, java, kubernetes, linux, management, software, testing"
+ ],
+ [
+  "Springboard",
+  "Career Coach Waitlist (Part-time/Contract/US Remote)",
+  "data science, machine learning",
+  "communication, customer service, design, recruiting"
+ ],
+ [
+  "Segrera Associates",
+  "Senior Full Stack Software Engineer- Remote",
+  "docker, python, sql",
+  "aws, cloud, communication, design, django, engineering, finance, git, javascript, postgresql, react, software, testing, typescript"
+ ],
+ [
+  "Brains Workgroup",
+  "Programmer Analyst with R Consultant",
+  "sql",
+  "testing"
+ ],
+ [
+  "Facebook App",
+  "Analytics Manager",
+  "python, sql",
+  "analysis, analytics, engineering, leadership, management, recruiting, testing"
+ ],
+ [
+  "Hired",
+  "Software Engineer",
+  "docker, sql",
+  "azure, communication, engineering, git, go, java, javascript, marketing, security, software"
+ ],
+ [
+  "Publicis Groupe",
+  "Front-End Engineer/UI Developer",
+  "docker, sql",
+  "aws, cloud, communication, design, git, javascript, marketing, react, testing, typescript"
+ ],
+ [
+  "Hughes Private Capital LLC",
+  "Software Engineer",
+  "docker, python",
+  "aws, communication, design, engineering, java, javascript, leadership, linux, management, recruiting, security, software, spring, testing"
+ ],
+ [
+  "eclaro",
+  "Systems Programmer",
+  "sql",
+  "design, management, security"
+ ],
+ [
+  "Dispatch",
+  "Software Engineer - Reno, NV",
+  "python",
+  "engineering, java, react, software"
+ ]
+]
+const roleRows=exportRows.map(([company,title,yes,no])=>({company,title,skills:[...yes.split(', '),...no.split(', ')]}))
+const expectedExport=exportRows.map(([company,title,yes,no],i)=>[
+ `${i+1} · ${company}`,title,'CV’da va matnda uchraydi',
+ `${yes.split(', ').length} / ${yes.split(', ').length+no.split(', ').length}`,yes,'CV’da uchramadi · '+no
+].join('\n'))
+test('role TXT and top copy preserve boundaries for all 12 observed public sample roles; plan unchanged',async()=>{
+ const a=await app({skills:fullVocabulary,items:roleRows})
+ assert.equal(a.$('#summary').textContent,'Ko‘nikma va kalit so‘z · 12 ta natija')
+ a.click('#save');a.click('#planSave')
+ assert.equal(a.downloads[0].name,'roles.txt')
+ assert.equal(await a.downloads[0].blob.text(),expectedExport.join('\n'))
+ assert.equal(a.$('#matches').dataset.roleExportFirst,expectedExport[0])
+ assert.equal(a.downloads[1].name,'skills.txt')
+ assert.equal(await a.downloads[1].blob.text(),[['design',8],['engineering',8],['software',6],['testing',6],['communication',5],['aws',4]].map(([k,n])=>`[ ] ${k} · ${n} / 12\n    Amaliy misol ____________________`).join('\n'))
+})
+test('role export single/missing-none and no matched skill; search/cv/failed results invalidate snapshot',async()=>{
+ const catalog={skills,items:[{title:'Python',company:'Fictional',skills:['python']},{title:'Python manager',company:'Fictional 2',skills:['java']}]}
+ const a=await app(catalog)
+ a.click('#save')
+ assert.equal(await a.downloads[0].blob.text(),'1 · Fictional\nPython\nCV’da va matnda uchraydi\n1 / 1\npython\nCV’da uchramadi · —\n2 · Fictional 2\nPython manager\nCV’da va matnda uchraydi\n0 / 1\n—\nCV’da uchramadi · java')
+ a.input('#title','manager')
+ assert.equal(a.$('#matches').dataset.roleExportFirst,'')
+ assert.equal(a.$('#save').disabled,true)
+ a.click('#save');assert.equal(a.downloads.length,1)
+ await a.search()
+ assert.equal(a.$('#matches').dataset.roleExportFirst,'1 · Fictional 2\nPython manager\nCV’da va matnda uchraydi\n0 / 1\n—\nCV’da uchramadi · java')
+ a.input('#cv','')
+ assert.equal(a.$('#matches').dataset.roleExportFirst,'')
+ await a.search();a.click('#save')
+ assert.equal(a.$('#save').disabled,true)
+ assert.equal(a.downloads.length,1)
+ a.input('#cv','Python')
+ a.input('#title','nonexistent')
+ await a.search();a.click('#save')
+ assert.equal(a.$('#matches').dataset.roleExportFirst,'')
+ assert.equal(a.$('#save').disabled,true)
+ assert.equal(a.downloads.length,1)
 })
