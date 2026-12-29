@@ -26,3 +26,23 @@ test('explicit negative declarations and mixed affirmation, synthetic ranking fi
  assert.equal(cvEvidence('Python, SQL',vocab),'Python, SQL')
  assert.equal(cvEvidence('no Java experience',vocab),'')
 })
+
+const lists=JSON.parse(readFileSync(new URL('./cv_negative_list_cases.json',import.meta.url)))
+test('closed denied skill lists before punctuation flattening, affirmative clauses stay',()=>{
+ for(const c of lists.targets){
+  const cleaned=cvEvidence(c.query,lists.vocabulary)
+  assert.deepEqual(extract(cleaned,lists.vocabulary).sort(),c.expected,c.query)
+ }
+ for(const c of lists.controls){
+  assert.equal(cvEvidence(c.query,lists.vocabulary),c.evidence,c.query)
+  assert.deepEqual(extract(c.evidence,lists.vocabulary).sort(),c.expected,c.query)
+ }
+ const role={title:'Engineer',skills:['docker']}
+ const scores=lists.targets.slice(0,3).map(c=>{
+  const q=cvEvidence(c.query,lists.vocabulary)
+  return lexicalScore(q,new Set(extract(q,lists.vocabulary)),role)
+ })
+ assert.deepEqual(scores,[0,0,0])
+ const positive=cvEvidence(lists.controls[0].query,lists.vocabulary)
+ assert.equal(lexicalScore(positive,new Set(extract(positive,lists.vocabulary)),role),.85/Math.sqrt(2))
+})

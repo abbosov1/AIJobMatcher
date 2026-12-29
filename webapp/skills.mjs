@@ -83,8 +83,25 @@ export function extract(text, vocabulary) {
 // Explicit negative declarations in a CV are not affirmative skill evidence.
 // These intentionally narrow patterns do not infer proficiency or parse all negation.
 export function cvEvidence(text, vocabulary) {
-  let value=normal(text)
-  const initial=value
+  const initial=normal(text)
+  // Before flattening punctuation, discard only whole clauses containing a
+  // closed list of distinct known skills under an explicit negative cue.
+  // Unknown/qualified prose is left to the existing narrow single-skill rules.
+  const prefix=/^(?:no experience (?:with|in|of)|never used|not familiar with|нет опыта (?:с|в)|не знаю|не использовал|не использовала) (.+)$/u
+  const suffix=/^(.+?) (?:bo'yicha tajribam yo'q|tajribam yo'q|bilmayman|bo'yicha tajribam yoq)$/u
+  const clauses=text.split(/([;\n!\?]|\.(?=\s|$))/u)
+  const withoutLists=clauses.map((clause,i)=>{
+    if(i%2||clauses[i+1]==='?'||! /^[\p{L}\p{N}+#.'’‘ʻʼ\x60\s-]+$/u.test(clause))return clause
+    const value=normal(clause).trim()
+    const body=(prefix.exec(value)||suffix.exec(value))?.[1]
+    if(!body)return clause
+    const parts=body.split(/ (?:or|and|или|и|yoki|va) /u)
+    if(parts.length<2)return clause
+    const keys=parts.map(part=>vocabulary.filter(skill=>
+      [skill,...(aliases[skill]||[])].some(alias=>normal(alias).trim()===part)))
+    return keys.every(matches=>matches.length===1)&&new Set(keys.map(matches=>matches[0])).size===keys.length?'':clause
+  }).join('')
+  let value=normal(withoutLists)
   const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
   const phrases=[...new Set(vocabulary.flatMap(skill=>[skill,...(aliases[skill]||[])])
     .map(phrase=>normal(phrase).trim()))].sort((a,b)=>b.length-a.length)

@@ -47,11 +47,39 @@ def skills(s):
 
 def cv_evidence(text):
     """Exclude only explicit negative declarations; do not infer proficiency."""
-    value = re.sub(r"[’‘ʻʼ`]", "'", text.lower())
-    value = re.sub(r"[^\w+#.']+|_", " ", value)
-    value = re.sub(r"\.(?!\w)", " ", value)
-    value = " " + " ".join(value.split()) + " "
-    initial = value
+    def normal(value):
+        value = re.sub(r"[’‘ʻʼ`]", "'", value.lower())
+        value = re.sub(r"[^\w+#.']+|_", " ", value)
+        value = re.sub(r"\.(?!\w)", " ", value)
+        return " " + " ".join(value.split()) + " "
+
+    initial = normal(text)
+    # Preserve original clause boundaries before normalizing. Only a closed
+    # list of distinct known skills with a direct negative cue is removed.
+    clauses = re.split(r"([;\n!?]|\.(?=\s|$))", text)
+    for i in range(0, len(clauses), 2):
+        clause = clauses[i]
+        if (i + 1 < len(clauses) and clauses[i + 1] == "?") or not re.fullmatch(
+            r"[\w+#.'’‘ʻʼ`\s-]+", clause
+        ) or "_" in clause:
+            continue
+        value = normal(clause).strip()
+        match = re.fullmatch(
+            r"(?:no experience (?:with|in|of)|never used|not familiar with|нет опыта (?:с|в)|не знаю|не использовал|не использовала) (.+)", value
+        ) or re.fullmatch(
+            r"(.+?) (?:bo'yicha tajribam yo'q|tajribam yo'q|bilmayman|bo'yicha tajribam yoq)", value
+        )
+        if not match:
+            continue
+        parts = re.split(r" (?:or|and|или|и|yoki|va) ", match[1])
+        if len(parts) < 2:
+            continue
+        keys = [[skill for skill in SKILLS if any(
+            normal(alias).strip() == part for alias in (skill, *ALIASES.get(skill, ()))
+        )] for part in parts]
+        if all(len(matches) == 1 for matches in keys) and len({matches[0] for matches in keys}) == len(keys):
+            clauses[i] = ""
+    value = normal("".join(clauses))
     phrases = sorted({term.replace("-", " ") for skill in SKILLS
                       for term in (skill, *ALIASES.get(skill, ()))}, key=len, reverse=True)
     for phrase in phrases:
