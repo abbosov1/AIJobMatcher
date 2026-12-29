@@ -5,7 +5,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v6
         with:
@@ -19,3 +19,9 @@ jobs:
       - run: python -m compileall -q . && python -m unittest -v test_web
       - run: node --input-type=module --check <webapp/app.js && node --input-type=module --check <webapp/tools.js
       - run: node --experimental-vm-modules --test test_job_matcher_app.mjs test_reader.mjs
+      - name: Native closed negative CV list regression (PR only)
+        if: github.event_name == 'pull_request'
+        run: |
+          python -m pip install playwright==1.62.0
+          git fetch --no-tags --depth=1 origin 9cb648824e4eb875e0cdcf3deec494950cf7267d
+          python verify_cv_negative_lists_browser.py
