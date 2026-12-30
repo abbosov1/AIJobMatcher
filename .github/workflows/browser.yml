@@ -25,3 +25,9 @@ jobs:
           python -m pip install playwright==1.62.0
           git fetch --no-tags --depth=1 origin 9cb648824e4eb875e0cdcf3deec494950cf7267d
           python verify_cv_negative_lists_browser.py
+
+      - name: Native PDF paragraph evidence regression (PR only)
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --no-tags --depth=1 origin a8e7595aaed0300e50b3fd7478093fcf4149e0a4
+          python verify_pdf_paragraphs_browser.py
