@@ -98,7 +98,9 @@ def assets(web):
 
 def run(browser,web,reader,loader,before):
     page=browser.new_page()
-    errors=[];external=[]
+    errors=[];external=[];workers=[];loaded=[];fallback=[]
+    page.on("worker",lambda w:workers.append(w.url))
+    page.on("console",lambda m:fallback.append(m.text) if "fake worker" in m.text.lower() else None)
     page.on("pageerror",lambda e:errors.append(str(e)))
     def route(r):
         url=urlsplit(r.request.url);path=url.path.lstrip("/") or "index.html"
@@ -106,7 +108,8 @@ def run(browser,web,reader,loader,before):
             external.append(r.request.url);return r.abort()
         if path=="jobs.json":return r.fulfill(body=json.dumps(ROLES),content_type="application/json")
         if path=="reader.js":return r.fulfill(body=reader,content_type="text/javascript")
-        if path in loader:return r.fulfill(body=loader[path],content_type="text/javascript")
+        if path in loader:
+            loaded.append(path);return r.fulfill(body=loader[path],content_type="text/javascript")
         if path=="favicon.ico":return r.fulfill(status=204,body="")
         if path not in ("index.html","app.js","tools.js","skills.mjs","common.css","finish.css","assist.js","fflate.js"):
             external.append(path);return r.abort()
@@ -115,7 +118,10 @@ def run(browser,web,reader,loader,before):
     try:
         page.goto("http://pinned.local/",wait_until="networkidle")
         result=exercise(page,before)
-        assert not errors and not external,(errors,external)
+        assert not errors and not external and not fallback,(errors,external,fallback)
+        assert set(PDF_SHA)<=set(loaded),loaded
+        assert len(workers)>=len(CASES) and all(urlsplit(u).path.endswith('/pdf.worker.min.mjs') for u in workers),workers
+        print(json.dumps({'before':before,'native_pdf_worker_events':len(workers),'worker_url':workers[0],'verified_loader_requests':sorted(set(loaded)),'fake_worker_warnings':fallback}))
         return result
     finally:page.close()
 
