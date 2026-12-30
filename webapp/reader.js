@@ -23,6 +23,31 @@ function office(buf){
   return c.getAttribute('t')==='s'?(strings[Number(v)]||''):v
  }).join(' · ')).join('.\n'))
 }
+// PDF.js hasEOL is a visual line break, including soft wraps. Preserve only
+// clearly separated English denial-to-experience blocks; don't split list continuations.
+function pdfText(items){
+ let text='',prev=null,ended=false
+ for(const item of items){
+  if(typeof item.str!=='string')continue
+  if(item.str.trim()){
+   let separator=' '
+   const a=prev?.transform,b=item.transform
+   const scale=Math.max(prev?.height||0,item.height||0)
+   const horizontal=t=>Array.isArray(t)&&t.length===6&&t.every(Number.isFinite)&&t[0]>0&&t[3]>0&&Math.abs(t[1])<.01&&Math.abs(t[2])<.01
+   if(ended&&scale>0&&horizontal(a)&&horizontal(b)&&Math.abs(a[4]-b[4])<=scale&&a[5]-b[5]>=2*scale&&
+      /^\s*(?:(?:Built|Developed|Created|Implemented)\s+(?:a|an|the)\s+|Worked\s+(?:with|on)\s+)/u.test(item.str)&&
+      /(?:^|[\n.!?;]\s*)(?:no experience (?:with|in|of)|never used|not familiar with)\s+[^\n.!?;]+$/iu.test(text)&&
+      !/(?:[,;:]|\b(?:or|and|или|и|yoki|va))\s*$/iu.test(text)&&
+      !/^\s*(?:[,;:]|(?:or|and|или|и|yoki|va)\s)/iu.test(item.str)){
+    separator='\n'
+   }
+   text+=(text?separator:'')+item.str
+   prev=item;ended=false
+  }
+  if(item.hasEOL)ended=true
+ }
+ return text.trim()
+}
 export async function read(f,lang=null,progress=()=>{}){
  if(!f||f.size>15*1024*1024)throw Error('Har bir fayl 15 MB gacha bo‘lsin.')
  const ext=f.name.split('.').at(-1).toLowerCase(),out=[]
@@ -37,7 +62,7 @@ export async function read(f,lang=null,progress=()=>{}){
    for(let i=1;i<=Math.min(40,doc.numPages)&&left>0;i++){
     progress(f.name+' · '+i+' / '+doc.numPages)
     const page=await doc.getPage(i)
-    const text=(await page.getTextContent()).items.map(x=>x.str).join(' ').trim()
+    const text=pdfText((await page.getTextContent()).items)
     if(!text&&lang)unsupportedOCR()
     push(text,i);page.cleanup()
    }

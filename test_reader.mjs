@@ -16,7 +16,7 @@ async function reader(pdfPages=[]){
  export const GlobalWorkerOptions={}
  export function getDocument(){return {promise:Promise.resolve({
   numPages:pdfPages.length,
-  async getPage(n){return {getTextContent:async()=>({items:pdfPages[n-1].map(str=>({str}))}),cleanup(){}}},
+  async getPage(n){return {getTextContent:async()=>({items:pdfPages[n-1].map(item=>typeof item==='string'?{str:item}:item)}),cleanup(){}}},
   async destroy(){onDestroy()}
  })}}
  `,{context,identifier:'pdf.min.mjs'})
@@ -50,4 +50,19 @@ test('unsupported OCR is explicit and never imports absent code',async()=>{
 test('textless PDF without OCR stays unavailable and safely closes PDF',async()=>{
  const r=await reader([[]]);await assert.rejects(r.read(f('scan.pdf')),/matn topilmadi/)
  assert.equal(r.destroyed(),true)
+})
+
+test('PDF only separates a clear denial and ensuing experience paragraph, not wraps',async()=>{
+ const item=(str,y,hasEOL=true)=>({str,hasEOL,height:12,transform:[12,0,0,12,50,y]})
+ for(const [items,expected] of [
+  [[item('No experience with Python or Docker',720),item('Built a tool with Git.',688)],'No experience with Python or Docker\nBuilt a tool with Git.'],
+  [[item('No experience with Python or',720),item('Docker.',688)],'No experience with Python or Docker.'],
+  [[item('No experience with Python,',720),item('Docker.',688)],'No experience with Python, Docker.'],
+  [[item('No experience with Python or Docker',720),item('Built a tool with Git.',706)],'No experience with Python or Docker Built a tool with Git.'],
+  [[item('No experience with Python or Docker',720,false),item('Built a tool with Git.',688)],'No experience with Python or Docker Built a tool with Git.'],
+  [[item('No experience with Python.',720),item('Built a tool with Docker.',688)],'No experience with Python. Built a tool with Docker.'],
+ ]){
+  const r=await reader([items]);const parts=await r.read(f('cv.pdf'))
+  assert.equal(parts[0].text,expected)
+ }
 })

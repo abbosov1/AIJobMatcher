@@ -5,7 +5,7 @@ const sample='Python, SQL, machine learning, data science, pandas va Docker bila
 html('#work',`<div class="split"><div class="stack">
 <form class="stack panel" id="form"><div class="between"><h2>Rezyume</h2><button type="button" id="sample" class="light sm">Namuna</button></div>
 <label>PDF, DOCX yoki TXT<input id="file" type="file" accept=".pdf,.docx,.txt"></label>
-<label>Tajriba va ko‘nikmalar<textarea id="cv" required rows="5" maxlength="6000">${sample}</textarea></label><small>6 000 belgigacha. Kontaktlarni kiritish shart emas.</small>
+<label>Tajriba va ko‘nikmalar<textarea id="cv" required rows="5" maxlength="6000">${sample}</textarea></label><small>6 000 belgigacha. Kontaktlarni kiritish shart emas. PDF’dan olingan matnni tekshiring: satr va abzats chegaralari har doim ham aniq tiklanmaydi.</small>
 <label>Lavozim filtri<input type="search" id="title" placeholder="Masalan, analyst"></label>
 <label><input type="checkbox" id="e5"> E5 semantik tahlili · 150 MB</label><button id="match">Mos lavozimlarni topish →</button></form>
 <aside id="skills" class="panel"></aside><div class="panel stack"><h2>O‘z vakansiyangiz</h2><label>Vakansiya talablarini joylang<textarea id="target" rows="4" placeholder="Python, ML, SQL, Kubernetes…"></textarea></label><button class="light" id="compare">CV bilan solishtirish</button><div id="diff"></div></div></div>
