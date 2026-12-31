@@ -1,5 +1,9 @@
 # Loyiha yangiliklari
 
+## 2026-12-31 · Vergulli aniq inkor ro‘yxati
+
+`No experience with Python, Docker, or SQL. Built a tool with Git.` endi faqat Git dalilini qoldiradi. O‘zbek va rus tillarida ham yakuniy bog‘lovchisi bor kamida uchta noyob tanilgan ko‘nikmadan iborat yopiq inkor ro‘yxati chiqarib tashlanadi. Ikki elementli vergulli ro‘yxat, noma’lum element, savol, murakkab gap yoki satr oralig‘i avvalgi qoida bilan qoladi. Keyingi alohida ijobiy dalil saqlanadi. `python -m unittest test_cv_evidence` va `node --test test_cv_evidence.mjs`, `python verify_cv_negative_lists_browser.py` sintetik regressiya. E5, vaznlar va haqiqiy CV aniqligi o‘zgargani haqida da’vo yo‘q; mahalliy HTML reviziyasi tekshirilmagan.
+
 ## 2026-12-30 · PDF matnidagi inkor va keyingi abzats
 
 Matnli PDF’da `No experience with Python or Docker` alohida abzatsdan keyin `Built a tool with Git.` bo‘lsa, satr oralig‘i va aniq keyingi ibora mavjud bo‘lganda abzats chegarasi saqlanadi. Oddiy satr o‘rami va ro‘yxat davomi bo‘linmaydi. PDF’dan chiqqan matnni tekshiring: yaqin satrlar, murakkab maket va vergulli inkor ro‘yxati avtomatik tarzda to‘liq tushunilmaydi. `node --experimental-vm-modules --test test_reader.mjs` va `python verify_pdf_paragraphs_browser.py` (Playwright, Chrome, oldingi Git ref va SHA-256 bilan tekshirilgan PDF.js fayllari) sinovlari; haqiqiy CV yoki E5 bahosi emas. Mahalliy HTML reviziyasini chiqarish hali tekshirilmagan.

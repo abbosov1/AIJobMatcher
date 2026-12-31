@@ -48,3 +48,7 @@ Sinovlar ko‘nikma ajratilishini o‘lchaydi. 853 ta tavsifdagi E5 reytingi uch
 ```bash
 python -m unittest test_skills && node --test test_skills.mjs
 ```
+
+### Yopiq vergulli inkor ro‘yxati
+
+`No experience with Python, Docker, or SQL. Built a tool with Git.` kabi kamida uchta alohida tanilgan ko‘nikma va yakuniy bog‘lovchili aniq inkor ro‘yxatida faqat Git dalili qoladi (EN/UZ/RU). Noaniq yoki vergullardan iborat ro‘yxat, savol va murakkab matn avvalgi qoida bilan qoladi; keyingi ijobiy dalil saqlanadi. Bu umumiy til tahlili emas, model o‘zgarmadi.

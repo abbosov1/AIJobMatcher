@@ -104,6 +104,62 @@
         "docker"
       ],
       "expected": []
+    },
+    {
+      "query": "No experience with Python, Docker, or SQL. Built a tool with Git.",
+      "before": [
+        "docker",
+        "git",
+        "sql"
+      ],
+      "expected": [
+        "git"
+      ]
+    },
+    {
+      "query": "Python, Docker va SQL bo‘yicha tajribam yo‘q. Git bilan ishlaganman.",
+      "before": [
+        "docker",
+        "git",
+        "python"
+      ],
+      "expected": [
+        "git"
+      ]
+    },
+    {
+      "query": "Нет опыта с Python, Docker и SQL. Использовал Git.",
+      "before": [
+        "docker",
+        "git",
+        "sql"
+      ],
+      "expected": [
+        "git"
+      ]
+    },
+    {
+      "query": "No experience with Python, Docker, or SQL. Later used Docker and Git.",
+      "before": [
+        "docker",
+        "git",
+        "sql"
+      ],
+      "expected": [
+        "docker",
+        "git"
+      ]
+    },
+    {
+      "query": "Not familiar with Node.js, JS and Docker. Used Git.",
+      "before": [
+        "docker",
+        "git",
+        "javascript"
+      ],
+      "expected": [
+        "git"
+      ]
     }
   ],
   "controls": [
@@ -173,6 +229,95 @@
       "evidence": "Python, SQL",
       "expected": [
         "python",
+        "sql"
+      ]
+    },
+    {
+      "query": "No experience with Python, but built Docker images with Git.",
+      "evidence": "but built docker images with git",
+      "expected": [
+        "docker",
+        "git"
+      ]
+    },
+    {
+      "query": "Python, Docker and SQL. Used Git.",
+      "evidence": "Python, Docker and SQL. Used Git.",
+      "expected": [
+        "docker",
+        "git",
+        "python",
+        "sql"
+      ]
+    },
+    {
+      "query": "No experience with Python, Docker, and distributed systems. Worked with Git.",
+      "evidence": "docker and distributed systems worked with git",
+      "expected": [
+        "docker",
+        "git"
+      ]
+    },
+    {
+      "query": "No experience with Python, Docker or SQL in production. Used Git.",
+      "evidence": "docker or sql in production used git",
+      "expected": [
+        "docker",
+        "git",
+        "sql"
+      ]
+    },
+    {
+      "query": "No experience with Python, Python and Docker. Git.",
+      "evidence": "python and docker git",
+      "expected": [
+        "docker",
+        "git",
+        "python"
+      ]
+    },
+    {
+      "query": "Not familiar with Node.js, nodejs and Docker. Git.",
+      "evidence": "nodejs and docker git",
+      "expected": [
+        "docker",
+        "git",
+        "node.js"
+      ]
+    },
+    {
+      "query": "No experience with Python,, Docker or SQL. Git.",
+      "evidence": "docker or sql git",
+      "expected": [
+        "docker",
+        "git",
+        "sql"
+      ]
+    },
+    {
+      "query": "No experience with Python, Docker, SQL. Git.",
+      "evidence": "docker sql git",
+      "expected": [
+        "docker",
+        "git",
+        "sql"
+      ]
+    },
+    {
+      "query": "No experience with Python, Docker, or SQL? Git.",
+      "evidence": "docker or sql git",
+      "expected": [
+        "docker",
+        "git",
+        "sql"
+      ]
+    },
+    {
+      "query": "No experience with Python,\nDocker, or SQL. Git.",
+      "evidence": "docker or sql git",
+      "expected": [
+        "docker",
+        "git",
         "sql"
       ]
     }

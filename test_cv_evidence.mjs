@@ -38,11 +38,11 @@ test('closed denied skill lists before punctuation flattening, affirmative claus
   assert.deepEqual(extract(c.evidence,lists.vocabulary).sort(),c.expected,c.query)
  }
  const role={title:'Engineer',skills:['docker']}
- const scores=lists.targets.slice(0,3).map(c=>{
+ const scores=[...lists.targets.slice(0,3),...lists.targets.slice(10,13)].map(c=>{
   const q=cvEvidence(c.query,lists.vocabulary)
   return lexicalScore(q,new Set(extract(q,lists.vocabulary)),role)
  })
- assert.deepEqual(scores,[0,0,0])
+ assert.deepEqual(scores,[0,0,0,0,0,0])
  const positive=cvEvidence(lists.controls[0].query,lists.vocabulary)
  assert.equal(lexicalScore(positive,new Set(extract(positive,lists.vocabulary)),role),.85/Math.sqrt(2))
 })
