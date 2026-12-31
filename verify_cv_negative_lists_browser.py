@@ -51,7 +51,7 @@ def run(browser,source,before):
             tags,titles,gaps=search(case["query"])
             assert tags==case["before" if before else "expected"],(case,tags)
             results.append((tags,titles,gaps))
-        for i in range(3):
+        for i in [0,1,2,10,11,12]:
             tags,titles,gaps=search(FIX["targets"][i]["query"])
             if before:
                 assert "Engineer" in titles and "docker" not in gaps,(titles,gaps)
@@ -68,7 +68,7 @@ def run(browser,source,before):
             tags,titles,gaps=search(case["query"])
             assert tags==case["expected"],case
             controls.append((tags,titles,gaps))
-        for case in FIX["targets"][6:9]:
+        for case in [*FIX["targets"][6:9],FIX["targets"][13]]:
             tags,titles,gaps=search(case["query"])
             assert "docker" in tags and "Engineer" in titles
         assert not errors and not external,(errors,external)
