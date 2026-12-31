@@ -60,10 +60,10 @@ def cv_evidence(text):
     for i in range(0, len(clauses), 2):
         clause = clauses[i]
         if (i + 1 < len(clauses) and clauses[i + 1] == "?") or not re.fullmatch(
-            r"[\w+#.'’‘ʻʼ`\s-]+", clause
+            r"[\w+#.'’‘ʻʼ`\s,-]+", clause
         ) or "_" in clause:
             continue
-        value = normal(clause).strip()
+        value = ", ".join(normal(item).strip() for item in clause.split(","))
         match = re.fullmatch(
             r"(?:no experience (?:with|in|of)|never used|not familiar with|нет опыта (?:с|в)|не знаю|не использовал|не использовала) (.+)", value
         ) or re.fullmatch(
@@ -71,7 +71,18 @@ def cv_evidence(text):
         )
         if not match:
             continue
-        parts = re.split(r" (?:or|and|или|и|yoki|va) ", match[1])
+        body = match[1]
+        parts = re.split(r" (?:or|and|или|и|yoki|va) ", body)
+        if "," in body:
+            # Preserve ambiguous comma-only clauses. Require at least three
+            # complete items with a final explicit conjunction.
+            commas = [item.strip() for item in body.split(",")]
+            tail = re.fullmatch(r"(?:(.+) )?(?:or|and|или|и|yoki|va) (.+)", commas.pop())
+            if not tail:
+                continue
+            parts = [*commas, *([tail[1]] if tail[1] else []), tail[2]]
+            if len(parts) < 3:
+                continue
         if len(parts) < 2:
             continue
         keys = [[skill for skill in SKILLS if any(
