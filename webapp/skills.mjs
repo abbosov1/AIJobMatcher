@@ -91,11 +91,21 @@ export function cvEvidence(text, vocabulary) {
   const suffix=/^(.+?) (?:bo'yicha tajribam yo'q|tajribam yo'q|bilmayman|bo'yicha tajribam yoq)$/u
   const clauses=text.split(/([;\n!\?]|\.(?=\s|$))/u)
   const withoutLists=clauses.map((clause,i)=>{
-    if(i%2||clauses[i+1]==='?'||! /^[\p{L}\p{N}+#.'’‘ʻʼ\x60\s-]+$/u.test(clause))return clause
-    const value=normal(clause).trim()
+    if(i%2||clauses[i+1]==='?'||! /^[\p{L}\p{N}+#.'’‘ʻʼ\x60\s,-]+$/u.test(clause))return clause
+    const value=clause.split(',').map(item=>normal(item).trim()).join(', ')
     const body=(prefix.exec(value)||suffix.exec(value))?.[1]
     if(!body)return clause
-    const parts=body.split(/ (?:or|and|или|и|yoki|va) /u)
+    let parts=body.split(/ (?:or|and|или|и|yoki|va) /u)
+    if(body.includes(',')){
+      // Preserve ambiguous two-item comma-only clauses. Require a complete
+      // enumerated list with a final conjunction and at least three items.
+      const commas=body.split(',').map(item=>item.trim())
+      const last=commas.pop()
+      const tail=/^(?:(.+) )?(?:or|and|или|и|yoki|va) (.+)$/u.exec(last)
+      if(!tail) return clause
+      parts=[...commas,...(tail[1]?[tail[1]]:[]),tail[2]]
+      if(parts.length<3)return clause
+    }
     if(parts.length<2)return clause
     const keys=parts.map(part=>vocabulary.filter(skill=>
       [skill,...(aliases[skill]||[])].some(alias=>normal(alias).trim()===part)))
