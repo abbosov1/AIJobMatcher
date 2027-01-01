@@ -46,3 +46,12 @@ test('closed denied skill lists before punctuation flattening, affirmative claus
  const positive=cvEvidence(lists.controls[0].query,lists.vocabulary)
  assert.equal(lexicalScore(positive,new Set(extract(positive,lists.vocabulary)),role),.85/Math.sqrt(2))
 })
+
+const continuations=JSON.parse(readFileSync(new URL('./cv_line_continuation_cases.json',import.meta.url)))
+test('explicit closed denial continuation after one line break, not ambiguous wraps',()=>{
+ for(const c of continuations.targets)assert.deepEqual(extract(cvEvidence(c.query,continuations.vocabulary),continuations.vocabulary).sort(),c.expected,c.query)
+ for(const c of continuations.controls){
+  assert.equal(cvEvidence(c.query,continuations.vocabulary),c.evidence,c.query)
+  assert.deepEqual(extract(c.evidence,continuations.vocabulary).sort(),c.expected,c.query)
+ }
+})
