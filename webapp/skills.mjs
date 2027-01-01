@@ -90,11 +90,11 @@ export function cvEvidence(text, vocabulary) {
   const prefix=/^(?:no experience (?:with|in|of)|never used|not familiar with|нет опыта (?:с|в)|не знаю|не использовал|не использовала) (.+)$/u
   const suffix=/^(.+?) (?:bo'yicha tajribam yo'q|tajribam yo'q|bilmayman|bo'yicha tajribam yoq)$/u
   const clauses=text.split(/([;\n!\?]|\.(?=\s|$))/u)
-  const withoutLists=clauses.map((clause,i)=>{
-    if(i%2||clauses[i+1]==='?'||! /^[\p{L}\p{N}+#.'’‘ʻʼ\x60\s,-]+$/u.test(clause))return clause
+  const isClosedDenial=(clause,ending)=>{
+    if(ending==='?'||! /^[\p{L}\p{N}+#.'’‘ʻʼ\x60\s,-]+$/u.test(clause))return false
     const value=clause.split(',').map(item=>normal(item).trim()).join(', ')
     const body=(prefix.exec(value)||suffix.exec(value))?.[1]
-    if(!body)return clause
+    if(!body)return false
     let parts=body.split(/ (?:or|and|или|и|yoki|va) /u)
     if(body.includes(',')){
       // Preserve ambiguous two-item comma-only clauses. Require a complete
@@ -102,15 +102,28 @@ export function cvEvidence(text, vocabulary) {
       const commas=body.split(',').map(item=>item.trim())
       const last=commas.pop()
       const tail=/^(?:(.+) )?(?:or|and|или|и|yoki|va) (.+)$/u.exec(last)
-      if(!tail) return clause
+      if(!tail) return false
       parts=[...commas,...(tail[1]?[tail[1]]:[]),tail[2]]
-      if(parts.length<3)return clause
+      if(parts.length<3)return false
     }
-    if(parts.length<2)return clause
+    if(parts.length<2)return false
     const keys=parts.map(part=>vocabulary.filter(skill=>
       [skill,...(aliases[skill]||[])].some(alias=>normal(alias).trim()===part)))
-    return keys.every(matches=>matches.length===1)&&new Set(keys.map(matches=>matches[0])).size===keys.length?'':clause
-  }).join('')
+    return keys.every(matches=>matches.length===1)&&new Set(keys.map(matches=>matches[0])).size===keys.length
+  }
+  // A single explicit line break after a conjunction can be a closed
+  // denial-list continuation (e.g. Word's w:br). Preserve the raw CV for
+  // review and remove ONLY a joined, complete, known-skill denial.
+  const continuation=/ (?:or|and|или|и|yoki|va)$/u
+  for(let i=0;i+2<clauses.length;i+=2){
+    if(clauses[i+1]!=='\n'||!continuation.test(normal(clauses[i]).trim()))continue
+    if(isClosedDenial(clauses[i]+' '+clauses[i+2],clauses[i+3])){
+      clauses[i]='';clauses[i+2]=''
+    }
+  }
+  const withoutLists=clauses.map((clause,i)=>
+    i%2||!isClosedDenial(clause,clauses[i+1])?clause:''
+  ).join('')
   let value=normal(withoutLists)
   const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
   const phrases=[...new Set(vocabulary.flatMap(skill=>[skill,...(aliases[skill]||[])])

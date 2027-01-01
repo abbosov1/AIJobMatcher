@@ -4,6 +4,17 @@ function xml(data){
  return doc
 }
 const tags=(e,k)=>[...e.getElementsByTagNameNS('*',k)]
+// In Word, tabs and explicit line breaks are run children, not text runs.
+// Keep adjacent styled text runs contiguous; ignore tab-stop definitions
+// (w:pPr/w:tabs/w:tab) and non-Word controls in other namespaces.
+const wordNamespaces=new Set(['http://schemas.openxmlformats.org/wordprocessingml/2006/main','http://purl.oclc.org/ooxml/wordprocessingml/main'])
+function wordParagraph(p){
+ return [...p.getElementsByTagName('*')].map(e=>{
+  if(e.localName==='t')return e.textContent
+  if(!wordNamespaces.has(e.namespaceURI)||e.parentNode?.namespaceURI!==e.namespaceURI||e.parentNode?.localName!=='r')return ''
+  return e.localName==='tab'?' ':['br','cr'].includes(e.localName)?'\n':''
+ }).join('')
+}
 function office(buf){
  let size=0,blocked=false
  const files=fflate.unzipSync(buf,{filter:f=>{
@@ -15,7 +26,7 @@ function office(buf){
  if(blocked)throw Error('Office hujjatining hajmi katta.')
  if(files['word/document.xml']){
   const doc=xml(files['word/document.xml'])
-  return [tags(doc,'p').map(p=>tags(p,'t').map(t=>t.textContent).join('')).join('\n')]
+  return [tags(doc,'p').map(wordParagraph).join('\n')]
  }
  const strings=files['xl/sharedStrings.xml']?tags(xml(files['xl/sharedStrings.xml']),'si').map(x=>x.textContent):[]
  return Object.entries(files).filter(([k])=>k.includes('worksheets/')).sort(([a],[b])=>a.localeCompare(b,'en',{numeric:true})).map(([,f])=>tags(xml(f),'row').map(row=>tags(row,'c').map(c=>{

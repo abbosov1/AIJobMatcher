@@ -57,12 +57,10 @@ def cv_evidence(text):
     # Preserve original clause boundaries before normalizing. Only a closed
     # list of distinct known skills with a direct negative cue is removed.
     clauses = re.split(r"([;\n!?]|\.(?=\s|$))", text)
-    for i in range(0, len(clauses), 2):
-        clause = clauses[i]
-        if (i + 1 < len(clauses) and clauses[i + 1] == "?") or not re.fullmatch(
-            r"[\w+#.'’‘ʻʼ`\s,-]+", clause
-        ) or "_" in clause:
-            continue
+
+    def is_closed_denial(clause, ending):
+        if ending == "?" or not re.fullmatch(r"[\w+#.'’‘ʻʼ`\s,-]+", clause) or "_" in clause:
+            return False
         value = ", ".join(normal(item).strip() for item in clause.split(","))
         match = re.fullmatch(
             r"(?:no experience (?:with|in|of)|never used|not familiar with|нет опыта (?:с|в)|не знаю|не использовал|не использовала) (.+)", value
@@ -70,7 +68,7 @@ def cv_evidence(text):
             r"(.+?) (?:bo'yicha tajribam yo'q|tajribam yo'q|bilmayman|bo'yicha tajribam yoq)", value
         )
         if not match:
-            continue
+            return False
         body = match[1]
         parts = re.split(r" (?:or|and|или|и|yoki|va) ", body)
         if "," in body:
@@ -79,16 +77,29 @@ def cv_evidence(text):
             commas = [item.strip() for item in body.split(",")]
             tail = re.fullmatch(r"(?:(.+) )?(?:or|and|или|и|yoki|va) (.+)", commas.pop())
             if not tail:
-                continue
+                return False
             parts = [*commas, *([tail[1]] if tail[1] else []), tail[2]]
             if len(parts) < 3:
-                continue
+                return False
         if len(parts) < 2:
-            continue
+            return False
         keys = [[skill for skill in SKILLS if any(
             normal(alias).strip() == part for alias in (skill, *ALIASES.get(skill, ()))
         )] for part in parts]
-        if all(len(matches) == 1 for matches in keys) and len({matches[0] for matches in keys}) == len(keys):
+        return all(len(matches) == 1 for matches in keys) and len({matches[0] for matches in keys}) == len(keys)
+
+    # Only a single explicit newline after a conjunction and a completely
+    # known closed denial list can be consumed. Keep comma-only/ambiguous
+    # line breaks separate, as before.
+    for i in range(0, len(clauses) - 2, 2):
+        if clauses[i + 1] != "\n" or not re.search(r" (?:or|and|или|и|yoki|va)$", normal(clauses[i]).strip()):
+            continue
+        ending = clauses[i + 3] if i + 3 < len(clauses) else None
+        if is_closed_denial(clauses[i] + " " + clauses[i + 2], ending):
+            clauses[i] = clauses[i + 2] = ""
+    for i in range(0, len(clauses), 2):
+        ending = clauses[i + 1] if i + 1 < len(clauses) else None
+        if is_closed_denial(clauses[i], ending):
             clauses[i] = ""
     value = normal("".join(clauses))
     phrases = sorted({term.replace("-", " ") for skill in SKILLS
