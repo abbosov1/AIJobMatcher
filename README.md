@@ -52,3 +52,7 @@ python -m unittest test_skills && node --test test_skills.mjs
 ### Yopiq vergulli inkor ro‘yxati
 
 `No experience with Python, Docker, or SQL. Built a tool with Git.` kabi kamida uchta alohida tanilgan ko‘nikma va yakuniy bog‘lovchili aniq inkor ro‘yxatida faqat Git dalili qoladi (EN/UZ/RU). Noaniq yoki vergullardan iborat ro‘yxat, savol va murakkab matn avvalgi qoida bilan qoladi; keyingi ijobiy dalil saqlanadi. Bu umumiy til tahlili emas, model o‘zgarmadi.
+
+### Word CV ichidagi tab va satr chegaralari
+
+DOCX faylda tab yordamida ajratilgan ko‘nikmalar, aniq satr uzilishi (Word break/carriage return) va oddiy abzatslar tahrirlanadigan matnda saqlanadi. Bir so‘zning uslubi turlicha bo‘lgan qo‘shni matn qismlari birlashtirilgan holda qoladi. DOCX’dan olingan matnni ham asl hujjat bilan solishtiring. Aniq inkor ro‘yxati bitta satr uzilishidan oldin bog‘lovchi bilan tugasa va keyingi qator bilan faqat tanilgan ko‘nikmalardan iborat yopiq ro‘yxat hosil qilsa, bu ko‘nikmalar ijobiy dalil sifatida olinmaydi. Noaniq vergulli qatorlar, savollar va keyingi alohida ijobiy gaplar avvalgi qoidaga ko‘ra saqlanadi. Bu hujjat importi va tor matn dalili tuzatishi, model yoki haqiqiy CV aniqligi bahosi emas. `python verify_docx_boundaries_browser.py` (Playwright, Chrome va oldingi Git ref) haqiqiy brauzerda yaratilgan test DOCX’larini tekshiradi.
