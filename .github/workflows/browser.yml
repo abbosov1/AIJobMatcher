@@ -31,3 +31,9 @@ jobs:
         run: |
           git fetch --no-tags --depth=1 origin a8e7595aaed0300e50b3fd7478093fcf4149e0a4
           python verify_pdf_paragraphs_browser.py
+
+      - name: Native Word run-boundary regression (PR only)
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --no-tags --depth=1 origin e43f8c3d1bf475135fb764bc4f810f8f60dfe237
+          python verify_docx_boundaries_browser.py
