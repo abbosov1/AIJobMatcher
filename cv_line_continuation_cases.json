@@ -1,0 +1,143 @@
+{
+  "vocabulary": [
+    "python",
+    "docker",
+    "git",
+    "sql",
+    "node.js",
+    "javascript",
+    "java"
+  ],
+  "targets": [
+    {
+      "query": "No experience with Python or\nDocker. Built a tool with Git.",
+      "before": [
+        "docker",
+        "git"
+      ],
+      "expected": [
+        "git"
+      ]
+    },
+    {
+      "query": "No experience with Python, Docker, or\nSQL. Built a tool with Git.",
+      "before": [
+        "docker",
+        "git",
+        "sql"
+      ],
+      "expected": [
+        "git"
+      ]
+    },
+    {
+      "query": "Нет опыта с Python или\nDocker. Использовал Git.",
+      "before": [
+        "docker",
+        "git"
+      ],
+      "expected": [
+        "git"
+      ]
+    },
+    {
+      "query": "Python yoki\nDocker bo'yicha tajribam yo'q. Git ishlatdim.",
+      "before": [
+        "git",
+        "python"
+      ],
+      "expected": [
+        "git"
+      ]
+    },
+    {
+      "query": "No experience with Python or\nDocker\nBuilt a tool with Git.",
+      "before": [
+        "docker",
+        "git"
+      ],
+      "expected": [
+        "git"
+      ]
+    },
+    {
+      "query": "No experience with Python or\nDocker. Later used Docker and Git.",
+      "before": [
+        "docker",
+        "git"
+      ],
+      "expected": [
+        "docker",
+        "git"
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "query": "Python or\nDocker. Git.",
+      "expected": [
+        "docker",
+        "git",
+        "python"
+      ],
+      "evidence": "Python or\nDocker. Git."
+    },
+    {
+      "query": "No experience with Python or\nDocker? Git.",
+      "expected": [
+        "docker",
+        "git"
+      ],
+      "evidence": "or docker git"
+    },
+    {
+      "query": "No experience with Python or\nDocker in production. Used Git.",
+      "expected": [
+        "docker",
+        "git"
+      ],
+      "evidence": "or docker in production used git"
+    },
+    {
+      "query": "No experience with Python,\nDocker, or SQL. Git.",
+      "expected": [
+        "docker",
+        "git",
+        "sql"
+      ],
+      "evidence": "docker or sql git"
+    },
+    {
+      "query": "No experience with Python or\nBuilt a tool with Docker. Git.",
+      "expected": [
+        "docker",
+        "git"
+      ],
+      "evidence": "or built a tool with docker git"
+    },
+    {
+      "query": "No experience with Python or\nunknown tool Docker. Git.",
+      "expected": [
+        "docker",
+        "git"
+      ],
+      "evidence": "or unknown tool docker git"
+    },
+    {
+      "query": "No experience with Python or\n\nDocker. Git.",
+      "expected": [
+        "docker",
+        "git"
+      ],
+      "evidence": "or docker git"
+    },
+    {
+      "query": "No experience with Python or\nPython. Git.",
+      "expected": [
+        "git",
+        "python"
+      ],
+      "evidence": "or python git"
+    }
+  ]
+}
