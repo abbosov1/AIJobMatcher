@@ -345,10 +345,14 @@ test('raw qualified clauses stay unspecified while separate definite evidence su
  }
 })
 test('pasted qualified evidence changes the comparison only, not role ranking or exports',async()=>{
- const a=await app({skills:qualified.vocabulary,items})
+ const a=await app({skills:qualified.vocabulary,items:[
+  {title:'Engineer',company:'Fictional A',skills:['docker','python']},
+  {title:'Analyst',company:'Fictional B',skills:['docker','sql']}
+ ]})
  a.input('#cv','Docker');await a.search()
  const baseline=[a.$('#skills').innerHTML,a.$('#matches').innerHTML,a.$('#gaps').innerHTML]
  a.click('#save');a.click('#planSave')
+ assert.equal(a.downloads.length,2)
  const saved=await Promise.all(a.downloads.map(d=>d.blob.text()))
  for(const c of qualified.cases){
   a.$('#target').value=c.text
