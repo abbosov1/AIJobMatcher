@@ -435,12 +435,12 @@
         "unspecified": []
       },
       "after": {
-        "required": [
-          "python"
-        ],
+        "required": [],
         "optional": [],
         "not_required": [],
-        "unspecified": []
+        "unspecified": [
+          "python"
+        ]
       }
     },
     {
@@ -485,6 +485,82 @@
           "python",
           "docker"
         ]
+      }
+    },
+    {
+      "text": "Required: Python and/or internal tooling",
+      "before": {
+        "required": [
+          "python"
+        ],
+        "optional": [],
+        "not_required": [],
+        "unspecified": []
+      },
+      "after": {
+        "required": [
+          "python"
+        ],
+        "optional": [],
+        "not_required": [],
+        "unspecified": []
+      }
+    },
+    {
+      "text": "Required: Python and/or Python",
+      "before": {
+        "required": [
+          "python"
+        ],
+        "optional": [],
+        "not_required": [],
+        "unspecified": []
+      },
+      "after": {
+        "required": [
+          "python"
+        ],
+        "optional": [],
+        "not_required": [],
+        "unspecified": []
+      }
+    },
+    {
+      "text": "Required: Unknown and/or Docker",
+      "before": {
+        "required": [],
+        "optional": [],
+        "not_required": [],
+        "unspecified": [
+          "docker"
+        ]
+      },
+      "after": {
+        "required": [],
+        "optional": [],
+        "not_required": [],
+        "unspecified": [
+          "docker"
+        ]
+      }
+    },
+    {
+      "text": "Required: Node.js and/or Unknown. Node.js is mandatory",
+      "before": {
+        "required": [
+          "node.js"
+        ],
+        "optional": [],
+        "not_required": [],
+        "unspecified": []
+      },
+      "after": {
+        "required": [
+          "node.js"
+        ],
+        "optional": [],
+        "not_required": [],
+        "unspecified": []
       }
     }
   ]
