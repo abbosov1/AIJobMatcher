@@ -1,0 +1,491 @@
+{
+  "vocabulary": [
+    "python",
+    "docker",
+    "sql",
+    "r",
+    "node.js"
+  ],
+  "cases": [
+    {
+      "text": "Python is required only if you join the data team",
+      "before": {
+        "required": [
+          "python"
+        ],
+        "optional": [],
+        "not_required": [],
+        "unspecified": []
+      },
+      "after": {
+        "required": [],
+        "optional": [],
+        "not_required": [],
+        "unspecified": [
+          "python"
+        ]
+      }
+    },
+    {
+      "text": "Python is required for senior applicants only",
+      "before": {
+        "required": [
+          "python"
+        ],
+        "optional": [],
+        "not_required": [],
+        "unspecified": []
+      },
+      "after": {
+        "required": [],
+        "optional": [],
+        "not_required": [],
+        "unspecified": [
+          "python"
+        ]
+      }
+    },
+    {
+      "text": "Python is required unless you know R",
+      "before": {
+        "required": [
+          "python"
+        ],
+        "optional": [],
+        "not_required": [],
+        "unspecified": [
+          "r"
+        ]
+      },
+      "after": {
+        "required": [],
+        "optional": [],
+        "not_required": [],
+        "unspecified": [
+          "python",
+          "r"
+        ]
+      }
+    },
+    {
+      "text": "Python talab qilinadi, faqat maʼlumotlar jamoasi uchun",
+      "before": {
+        "required": [
+          "python"
+        ],
+        "optional": [],
+        "not_required": [],
+        "unspecified": []
+      },
+      "after": {
+        "required": [],
+        "optional": [],
+        "not_required": [],
+        "unspecified": [
+          "python"
+        ]
+      }
+    },
+    {
+      "text": "Python требуется только для старших специалистов",
+      "before": {
+        "required": [
+          "python"
+        ],
+        "optional": [],
+        "not_required": [],
+        "unspecified": []
+      },
+      "after": {
+        "required": [],
+        "optional": [],
+        "not_required": [],
+        "unspecified": [
+          "python"
+        ]
+      }
+    },
+    {
+      "text": "Python is not required unless you join the data team",
+      "before": {
+        "required": [],
+        "optional": [],
+        "not_required": [
+          "python"
+        ],
+        "unspecified": []
+      },
+      "after": {
+        "required": [],
+        "optional": [],
+        "not_required": [],
+        "unspecified": [
+          "python"
+        ]
+      }
+    },
+    {
+      "text": "Python не требуется, если у вас есть SQL",
+      "before": {
+        "required": [],
+        "optional": [],
+        "not_required": [
+          "python"
+        ],
+        "unspecified": [
+          "sql"
+        ]
+      },
+      "after": {
+        "required": [],
+        "optional": [],
+        "not_required": [],
+        "unspecified": [
+          "python",
+          "sql"
+        ]
+      }
+    },
+    {
+      "text": "Python is required?",
+      "before": {
+        "required": [
+          "python"
+        ],
+        "optional": [],
+        "not_required": [],
+        "unspecified": []
+      },
+      "after": {
+        "required": [],
+        "optional": [],
+        "not_required": [],
+        "unspecified": [
+          "python"
+        ]
+      }
+    },
+    {
+      "text": "Required: Python and/or Docker",
+      "before": {
+        "required": [
+          "python"
+        ],
+        "optional": [],
+        "not_required": [],
+        "unspecified": [
+          "docker"
+        ]
+      },
+      "after": {
+        "required": [],
+        "optional": [],
+        "not_required": [],
+        "unspecified": [
+          "python",
+          "docker"
+        ]
+      }
+    },
+    {
+      "text": "Required: Python or Docker",
+      "before": {
+        "required": [],
+        "optional": [],
+        "not_required": [],
+        "unspecified": [
+          "python",
+          "docker"
+        ]
+      },
+      "after": {
+        "required": [],
+        "optional": [],
+        "not_required": [],
+        "unspecified": [
+          "python",
+          "docker"
+        ]
+      }
+    },
+    {
+      "text": "Required: either Python or Docker",
+      "before": {
+        "required": [],
+        "optional": [],
+        "not_required": [],
+        "unspecified": [
+          "python",
+          "docker"
+        ]
+      },
+      "after": {
+        "required": [],
+        "optional": [],
+        "not_required": [],
+        "unspecified": [
+          "python",
+          "docker"
+        ]
+      }
+    },
+    {
+      "text": "Required: Python, Docker",
+      "before": {
+        "required": [
+          "python",
+          "docker"
+        ],
+        "optional": [],
+        "not_required": [],
+        "unspecified": []
+      },
+      "after": {
+        "required": [
+          "python",
+          "docker"
+        ],
+        "optional": [],
+        "not_required": [],
+        "unspecified": []
+      }
+    },
+    {
+      "text": "Docker is required. Python is optional",
+      "before": {
+        "required": [
+          "docker"
+        ],
+        "optional": [
+          "python"
+        ],
+        "not_required": [],
+        "unspecified": []
+      },
+      "after": {
+        "required": [
+          "docker"
+        ],
+        "optional": [
+          "python"
+        ],
+        "not_required": [],
+        "unspecified": []
+      }
+    },
+    {
+      "text": "Python is preferred but not required",
+      "before": {
+        "required": [],
+        "optional": [
+          "python"
+        ],
+        "not_required": [],
+        "unspecified": []
+      },
+      "after": {
+        "required": [],
+        "optional": [
+          "python"
+        ],
+        "not_required": [],
+        "unspecified": []
+      }
+    },
+    {
+      "text": "Python is mandatory. Python is required only for the data team",
+      "before": {
+        "required": [
+          "python"
+        ],
+        "optional": [],
+        "not_required": [],
+        "unspecified": []
+      },
+      "after": {
+        "required": [
+          "python"
+        ],
+        "optional": [],
+        "not_required": [],
+        "unspecified": []
+      }
+    },
+    {
+      "text": "If you join the team, Python required; SQL preferred",
+      "before": {
+        "required": [
+          "python"
+        ],
+        "optional": [
+          "sql"
+        ],
+        "not_required": [],
+        "unspecified": []
+      },
+      "after": {
+        "required": [],
+        "optional": [
+          "sql"
+        ],
+        "not_required": [],
+        "unspecified": [
+          "python"
+        ]
+      }
+    },
+    {
+      "text": "Python required; call if Docker is optional",
+      "before": {
+        "required": [
+          "python"
+        ],
+        "optional": [
+          "docker"
+        ],
+        "not_required": [],
+        "unspecified": []
+      },
+      "after": {
+        "required": [
+          "python"
+        ],
+        "optional": [],
+        "not_required": [],
+        "unspecified": [
+          "docker"
+        ]
+      }
+    },
+    {
+      "text": "Required: Python,\nDocker",
+      "before": {
+        "required": [
+          "python"
+        ],
+        "optional": [],
+        "not_required": [],
+        "unspecified": [
+          "docker"
+        ]
+      },
+      "after": {
+        "required": [
+          "python"
+        ],
+        "optional": [],
+        "not_required": [],
+        "unspecified": [
+          "docker"
+        ]
+      }
+    },
+    {
+      "text": "Python is required? Docker required",
+      "before": {
+        "required": [
+          "python",
+          "docker"
+        ],
+        "optional": [],
+        "not_required": [],
+        "unspecified": []
+      },
+      "after": {
+        "required": [
+          "docker"
+        ],
+        "optional": [],
+        "not_required": [],
+        "unspecified": [
+          "python"
+        ]
+      }
+    },
+    {
+      "text": "Required: Node.js and/or Docker",
+      "before": {
+        "required": [
+          "node.js"
+        ],
+        "optional": [],
+        "not_required": [],
+        "unspecified": [
+          "docker"
+        ]
+      },
+      "after": {
+        "required": [],
+        "optional": [],
+        "not_required": [],
+        "unspecified": [
+          "docker",
+          "node.js"
+        ]
+      }
+    },
+    {
+      "text": "Required: Python and/or Unknown",
+      "before": {
+        "required": [
+          "python"
+        ],
+        "optional": [],
+        "not_required": [],
+        "unspecified": []
+      },
+      "after": {
+        "required": [
+          "python"
+        ],
+        "optional": [],
+        "not_required": [],
+        "unspecified": []
+      }
+    },
+    {
+      "text": "Python optional; Python required only if SQL",
+      "before": {
+        "required": [],
+        "optional": [],
+        "not_required": [],
+        "unspecified": [
+          "python",
+          "sql"
+        ]
+      },
+      "after": {
+        "required": [],
+        "optional": [
+          "python"
+        ],
+        "not_required": [],
+        "unspecified": [
+          "sql"
+        ]
+      }
+    },
+    {
+      "text": "Required: Python, Docker?",
+      "before": {
+        "required": [
+          "python"
+        ],
+        "optional": [],
+        "not_required": [],
+        "unspecified": [
+          "docker"
+        ]
+      },
+      "after": {
+        "required": [],
+        "optional": [],
+        "not_required": [],
+        "unspecified": [
+          "python",
+          "docker"
+        ]
+      }
+    }
+  ]
+}
