@@ -181,8 +181,12 @@ export function roleEvidence(text,vocabulary) {
     const parts=body.split(/ (?:or|yoki|или) /u)
     const keys=parts.map(part=>vocabulary.filter(skill=>
       [skill,...(aliases[skill]||[])].some(alias=>normal(alias).trim()===part)))
-    return keys.length>=2&&keys.every(matches=>matches.length===1)&&
-      new Set(keys.map(matches=>matches[0])).size>=2
+    // One exact known item plus a single-token unknown alternative still
+    // cannot prove the known item mandatory. Do not interpret unknown prose.
+    const closed=keys.every((matches,i)=>matches.length===1||
+      (matches.length===0&&/^[\p{L}\p{N}+#.'-]+$/u.test(parts[i])))
+    return keys.length>=2&&closed&&keys.some(matches=>matches.length===1)&&
+      new Set(keys.map((matches,i)=>matches[0]??'#unknown:'+parts[i])).size>=2
   }
   for(let i=0;i<segments.length;i+=2){
     const raw=segments[i],value=normal(raw).trim()
