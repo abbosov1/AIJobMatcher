@@ -129,7 +129,7 @@ const requirementControls=[
  ["mixed-list-unrecognized","Required: Python, Docker and company-specific tooling",{"required":["python"],"optional":[],"not_required":[],"unspecified":["docker"]}],
  ["semicolon","Python required; Docker optional; Git not required",{"required":["python"],"optional":["docker"],"not_required":["git"],"unspecified":[]}],
  ["near-heading","We discussed the required: Python, Docker",{"required":["python"],"optional":[],"not_required":[],"unspecified":["docker"]}],
- ["question","Required: Python, Docker?",{"required":["python"],"optional":[],"not_required":[],"unspecified":["docker"]}],
+ ["question","Required: Python, Docker?",{"required":[],"optional":[],"not_required":[],"unspecified":["python","docker"]}],
  ["alternative","Required: Python or Docker",{"required":[],"optional":[],"not_required":[],"unspecified":["python","docker"]}],
  ["negated-heading","Not required: Python is helpful, Docker",{"required":[],"optional":[],"not_required":["python"],"unspecified":["docker"]}],
  ["untagged","Skills: Python, Docker, Git",{"required":[],"optional":[],"not_required":[],"unspecified":["python","docker","git"]}],
@@ -334,4 +334,37 @@ test('Docker-only fictional CV does not show a false mandatory Python gap for an
  assert.match(a.$('#diff').innerHTML,/Aniq majburiy deb yozilgan/)
  assert.match(a.$('#diff').innerHTML,/1 \/ 2/)
  assert.match(a.$('#diff').innerHTML,/CV’da uchramadi · python/)
+})
+
+const qualified=JSON.parse(readFileSync(new URL('./role_qualified_cases.json',import.meta.url)))
+test('raw qualified clauses stay unspecified while separate definite evidence survives',()=>{
+ for(const c of qualified.cases){
+  const actual=roleEvidence(c.text,qualified.vocabulary)
+  assert.deepEqual(actual,c.after,c.text)
+  assert.deepEqual(Object.values(actual).flat().sort(),extract(c.text,qualified.vocabulary).sort(),c.text)
+ }
+})
+test('pasted qualified evidence changes the comparison only, not role ranking or exports',async()=>{
+ const a=await app({skills:qualified.vocabulary,items:[
+  {title:'Engineer',company:'Fictional A',skills:['docker','python']},
+  {title:'Analyst',company:'Fictional B',skills:['docker','sql']}
+ ]})
+ a.input('#cv','Docker');await a.search()
+ const baseline=[a.$('#skills').innerHTML,a.$('#matches').innerHTML,a.$('#gaps').innerHTML]
+ a.click('#save');a.click('#planSave')
+ assert.equal(a.downloads.length,2)
+ const saved=await Promise.all(a.downloads.map(d=>d.blob.text()))
+ for(const c of qualified.cases){
+  a.$('#target').value=c.text
+  a.click('#compare')
+  const d=a.$('#diff').innerHTML
+  for(const [group,label] of Object.entries({required:'Aniq majburiy deb yozilgan',optional:'Ixtiyoriy yoki afzal',not_required:'Talab qilinmaydi deb yozilgan',unspecified:'Talab darajasi noaniq'})){
+   const section=d.split('</section>').find(s=>s.includes(label))
+   assert.equal(Boolean(section),Boolean(c.after[group].length),c.text+' '+group)
+   if(section)for(const skill of c.after[group])assert.ok(section.includes(skill),c.text+' '+skill)
+  }
+  assert.deepEqual([a.$('#skills').innerHTML,a.$('#matches').innerHTML,a.$('#gaps').innerHTML],baseline)
+ }
+ a.click('#save');a.click('#planSave')
+ assert.deepEqual(await Promise.all(a.downloads.slice(2).map(d=>d.blob.text())),saved)
 })

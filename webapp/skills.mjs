@@ -155,7 +155,6 @@ const roleCues={
 }
 export function roleEvidence(text,vocabulary) {
   const result={required:[],optional:[],not_required:[],unspecified:[]}
-  const clauses=text.split(/[;\n,]|\.(?=\s|$)/u).map(normal)
   const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
   const cues=Object.entries(roleCues).flatMap(([group,words])=>words.map(word=>[word,group]))
       .sort((a,b)=>b[0].length-a[0].length)
@@ -166,6 +165,39 @@ export function roleEvidence(text,vocabulary) {
   const requiredAlternatives=new Set()
   const prefix=new RegExp('^('+pattern+') (.+)$','u')
   const suffix=new RegExp('^(.+?)(?: is| are)? ('+pattern+')$','u')
+  // Inspect original sentence/line boundaries before commas and slashes are
+  // erased. A qualified/question clause cannot prove an individual skill's
+  // level; still retain its mentions in the final unspecified group.
+  const segments=text.split(/([;\n!?]|\.(?=\s|$))/u)
+  const qualifier=/(?:^| )(?:if|unless|provided that|only for|only when|agar|faqat .+ uchun|если|только для|только если)(?= |$)| only$/u
+  const hasCue=new RegExp('(?:^| )('+pattern+')(?= |$)','u')
+  const isClosedSlashAlternative=raw=>{
+    if(!/\band\s*\/\s*or\b/iu.test(raw))return false
+    const value=normal(raw.replace(/\band\s*\/\s*or\b/giu,' or ')).trim()
+    const before=prefix.exec(value),after=suffix.exec(value)
+    const body=before&&cueMap.get(before[1])==='required'?before[2]:
+      after&&cueMap.get(after[2])==='required'?after[1]:null
+    if(!body)return false
+    const parts=body.split(/ (?:or|yoki|или) /u)
+    const keys=parts.map(part=>vocabulary.filter(skill=>
+      [skill,...(aliases[skill]||[])].some(alias=>normal(alias).trim()===part)))
+    // One exact known item plus a single-token unknown alternative still
+    // cannot prove the known item mandatory. Do not interpret unknown prose.
+    const closed=keys.every((matches,i)=>matches.length===1||
+      (matches.length===0&&/^[\p{L}\p{N}+#.'-]+$/u.test(parts[i])))
+    return keys.length>=2&&closed&&keys.some(matches=>matches.length===1)&&
+      new Set(keys.map((matches,i)=>matches[0]??'#unknown:'+parts[i])).size>=2
+  }
+  for(let i=0;i<segments.length;i+=2){
+    const raw=segments[i],value=normal(raw).trim()
+    if(!hasCue.test(value)||!extract(raw,vocabulary).length)continue
+    if(segments[i+1]==='?'||qualifier.test(value)||isClosedSlashAlternative(raw)){
+      segments[i]=''
+      if(segments[i+1]==='?')segments[i+1]=';'
+    }
+  }
+  const evidenceText=segments.join('')
+  const clauses=evidenceText.split(/[;\n,]|\.(?=\s|$)/u).map(normal)
   for(const clause of clauses){
     const value=clause.trim()
     const before=prefix.exec(value), after=suffix.exec(value)
@@ -183,7 +215,7 @@ export function roleEvidence(text,vocabulary) {
   // A mixed or unknown item invalidates the whole list; normal direct evidence
   // still applies, and conflicting groups are resolved as unspecified below.
   const explicit=new Map()
-  const blocks=text.split(new RegExp('(?:;|\\.(?=\\s|$)|\\n(?=[\\t ]*(?:'+pattern+')\\s*:))','giu'))
+  const blocks=evidenceText.split(new RegExp('(?:;|\\.(?=\\s|$)|\\n(?=[\\t ]*(?:'+pattern+')\\s*:))','giu'))
   const heading=new RegExp('^('+pattern+')\\s*:\\s*([\\s\\S]+)$','iu')
   for(const block of blocks){
     const match=heading.exec(block.trim())

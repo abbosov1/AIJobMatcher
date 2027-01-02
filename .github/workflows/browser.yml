@@ -37,3 +37,9 @@ jobs:
         run: |
           git fetch --no-tags --depth=1 origin e43f8c3d1bf475135fb764bc4f810f8f60dfe237
           python verify_docx_boundaries_browser.py
+
+      - name: Native qualified vacancy comparison regression (PR only)
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --no-tags --depth=1 origin e4411c6fb89ce4b02148fa99dd43b4348222cf48
+          python verify_role_qualified_browser.py
